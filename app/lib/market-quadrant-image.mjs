@@ -267,31 +267,108 @@ export function layoutMarketQuadrantLabels(points, plot, measureText) {
   });
 }
 
-function drawConnector(context, point, box) {
-  const anchorX = clamp(point.pixelX, box.x, box.x + box.width);
-  const anchorY = clamp(point.pixelY, box.y, box.y + box.height);
-  context.strokeStyle = point.color;
-  context.lineWidth = 2;
-  context.beginPath();
-  context.moveTo(point.pixelX, point.pixelY);
-  context.lineTo(anchorX, anchorY);
-  context.stroke();
+const DISTRIBUTION_STAGE_ORDER = ["S1", "S2", "S4", "S3"];
+
+function displayDate(date) {
+  return date ? date.replace(/-/gu, ".") : "—";
 }
 
-function drawLegend(context, groups, width, y) {
-  context.font = `700 21px ${FONT_FAMILY}`;
-  const items = groups.map((group) => ({ ...group, width: context.measureText(`${group.label}（${group.count}个）`).width + 62 }));
-  const gap = 22;
-  const totalWidth = items.reduce((sum, item) => sum + item.width, 0) + Math.max(0, items.length - 1) * gap;
-  let x = Math.max(50, (width - totalWidth) / 2);
-  items.forEach((item) => {
-    context.fillStyle = item.color;
+export function buildStageDistributionModel(markets, viewKey, marketTitle, confirmationLabel) {
+  const quadrant = buildMarketQuadrantModel(markets, viewKey, marketTitle, confirmationLabel);
+  const cards = DISTRIBUTION_STAGE_ORDER.map((stage) => ({
+    stage,
+    label: STAGE_AXIS_LABELS[stage],
+    color: STAGE_PRESENTATION[stage].color,
+    background: STAGE_PRESENTATION[stage].background,
+    assets: quadrant.points.filter((point) => point.stage === stage)
+      .sort((left, right) => left.weeks - right.weeks || left.name.localeCompare(right.name, "zh-CN")),
+  }));
+  const dominant = [...cards].sort((left, right) => right.assets.length - left.assets.length
+    || Number(right.stage.slice(1)) - Number(left.stage.slice(1)))[0];
+  const itemName = viewKey === "crossMarket" ? "相对比率" : "资产";
+  const total = quadrant.points.length;
+  return {
+    title: `${marketTitle}${itemName}阶段分布`,
+    summary: `${total} 项${itemName}中，${dominant.assets.length} 项处于 ${dominant.stage} ${dominant.label}，占 ${(dominant.assets.length / (total || 1) * 100).toFixed(1)}%`,
+    date: displayDate(quadrant.fileDate),
+    dataDateLabel: confirmationLabel.replace(/^阶段数据截至：/u, "数据截至  ").replace(/-/gu, ".").replace(/\s*｜\s*/gu, "  /  "),
+    cards,
+    fileDate: quadrant.fileDate,
+  };
+}
+
+function fitCanvasText(context, value, maxWidth) {
+  if (context.measureText(value).width <= maxWidth) return value;
+  const characters = Array.from(value);
+  while (characters.length && context.measureText(`${characters.join("")}…`).width > maxWidth) characters.pop();
+  return `${characters.join("")}…`;
+}
+
+function drawStageCard(context, card, x, y, width, height) {
+  roundRect(context, x, y, width, height, 20);
+  context.fillStyle = card.background;
+  context.fill();
+  const inset = 26;
+  context.fillStyle = card.color;
+  context.textAlign = "left";
+  context.font = `800 37px ${FONT_FAMILY}`;
+  context.fillText(card.stage, x + inset, y + 51);
+  context.font = `700 27px ${FONT_FAMILY}`;
+  context.fillText(card.label, x + inset + 73, y + 49);
+  context.textAlign = "right";
+  context.font = `700 24px ${FONT_FAMILY}`;
+  context.fillText(`${card.assets.length} 项`, x + width - inset, y + 49);
+  context.strokeStyle = card.color;
+  context.lineWidth = 1;
+  context.beginPath();
+  context.moveTo(x + inset, y + 75);
+  context.lineTo(x + width - inset, y + 75);
+  context.stroke();
+
+  if (!card.assets.length) {
+    context.fillStyle = "#667c8e";
+    context.textAlign = "center";
+    context.font = `500 26px ${FONT_FAMILY}`;
+    context.fillText(`本期无资产处于 ${card.stage}`, x + width / 2, y + height / 2 + 17);
+    return;
+  }
+
+  const twoColumns = card.assets.length > 8;
+  const columnCount = twoColumns ? 2 : 1;
+  const rows = Math.ceil(card.assets.length / columnCount);
+  const columnGap = twoColumns ? 24 : 0;
+  const innerWidth = width - inset * 2;
+  const columnWidth = (innerWidth - columnGap) / columnCount;
+  const rowHeight = Math.min(39, (height - 111) / rows);
+  const firstBaseline = y + 119 + Math.max(0, (39 - rowHeight) / 2);
+  if (twoColumns) {
+    context.strokeStyle = "#d8c7c7";
     context.beginPath();
-    context.arc(x + 14, y - 7, 10, 0, Math.PI * 2);
-    context.fill();
-    context.fillStyle = "#243751";
-    context.fillText(`${item.label}（${item.count}个）`, x + 35, y);
-    x += item.width + gap;
+    context.moveTo(x + width / 2, y + 95);
+    context.lineTo(x + width / 2, y + height - 27);
+    context.stroke();
+  }
+  card.assets.forEach((asset, index) => {
+    const column = Math.floor(index / rows);
+    const row = index % rows;
+    const left = x + inset + column * (columnWidth + columnGap);
+    const baseline = firstBaseline + row * rowHeight;
+    const weeksText = `${asset.weeks}周`;
+    const nameFont = twoColumns ? 19 : 24;
+    const detailFont = twoColumns ? 17 : 22;
+    context.font = `500 ${detailFont}px ${FONT_FAMILY}`;
+    const weeksWidth = context.measureText(weeksText).width;
+    const stageWidth = context.measureText(asset.subStage).width;
+    const detailWidth = weeksWidth + stageWidth + 13;
+    context.textAlign = "right";
+    context.fillStyle = "#263b42";
+    context.fillText(weeksText, left + columnWidth, baseline);
+    context.fillStyle = card.color;
+    context.fillText(asset.subStage, left + columnWidth - weeksWidth - 13, baseline);
+    context.font = `700 ${nameFont}px ${FONT_FAMILY}`;
+    context.textAlign = "left";
+    context.fillStyle = "#172b36";
+    context.fillText(fitCanvasText(context, asset.name, columnWidth - detailWidth - 16), left, baseline);
   });
 }
 
@@ -316,13 +393,12 @@ function downloadCanvas(canvas, fileName) {
 export async function downloadMarketQuadrantImage(markets, viewKey, marketTitle, confirmationLabel) {
   if (typeof document === "undefined") throw new Error("当前环境无法生成象限图");
   await document.fonts?.ready;
-  const model = buildMarketQuadrantModel(markets, viewKey, marketTitle, confirmationLabel);
-  if (!model.points.length) throw new Error("当前没有可用于象限图的阶段数据");
+  const model = buildStageDistributionModel(markets, viewKey, marketTitle, confirmationLabel);
+  if (!model.cards.some((card) => card.assets.length)) throw new Error("当前没有可用于象限图的阶段数据");
 
   const width = 1600;
   const height = 1200;
   const exportScale = 1.6;
-  const plot = { x: 154, y: 168, width: 1376, height: 760, bandHeight: 190 };
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(width * exportScale);
   canvas.height = Math.round(height * exportScale);
@@ -330,106 +406,32 @@ export async function downloadMarketQuadrantImage(markets, viewKey, marketTitle,
   if (!context) throw new Error("浏览器不支持象限图生成");
   context.scale(exportScale, exportScale);
 
-  context.fillStyle = "#ffffff";
+  context.fillStyle = "#fbfaf7";
   context.fillRect(0, 0, width, height);
-  const background = context.createLinearGradient(0, 0, width, height);
-  background.addColorStop(0, "#ffffff");
-  background.addColorStop(1, "#f7f9fc");
-  context.fillStyle = background;
-  context.fillRect(0, 0, width, height);
-
-  context.textAlign = "center";
-  context.fillStyle = "#10294f";
-  context.font = `700 52px ${FONT_FAMILY}`;
-  context.fillText(model.title, width / 2, 68);
-  context.fillStyle = "#526681";
-  context.font = `600 24px ${FONT_FAMILY}`;
-  context.fillText(model.subtitle, width / 2, 116);
-
-  model.stages.forEach((stage, index) => {
-    const bandY = plot.y + index * plot.bandHeight;
-    context.fillStyle = stage.background;
-    context.fillRect(plot.x, bandY, plot.width, plot.bandHeight);
-    context.fillStyle = stage.color;
-    context.font = `800 34px ${FONT_FAMILY}`;
-    context.textAlign = "center";
-    context.fillText(stage.stage, plot.x - 58, bandY + plot.bandHeight / 2 - 7);
-    context.fillStyle = "#5c6f89";
-    context.font = `600 17px ${FONT_FAMILY}`;
-    context.fillText(`（${stage.axisLabel}）`, plot.x - 58, bandY + plot.bandHeight / 2 + 26);
-  });
-
-  context.setLineDash([6, 6]);
-  context.lineWidth = 1;
-  model.xAxis.ticks.forEach((tick) => {
-    const x = plot.x + tick / model.xAxis.max * plot.width;
-    context.strokeStyle = "#cbd5e1";
-    context.beginPath();
-    context.moveTo(x, plot.y);
-    context.lineTo(x, plot.y + plot.height);
-    context.stroke();
-    context.fillStyle = "#263b59";
-    context.font = `600 18px ${FONT_FAMILY}`;
-    context.textAlign = "center";
-    context.fillText(String(tick), x, plot.y + plot.height + 34);
-  });
-  for (let stage = 1; stage <= 4; stage += 1) {
-    const y = plot.y + (4.5 - stage) / 4 * plot.height;
-    context.strokeStyle = "#cbd5e1";
-    context.beginPath();
-    context.moveTo(plot.x, y);
-    context.lineTo(plot.x + plot.width, y);
-    context.stroke();
-  }
-  context.setLineDash([]);
-
-  context.fillStyle = "#263b59";
-  context.font = `700 22px ${FONT_FAMILY}`;
-  context.textAlign = "center";
-  context.fillText("主阶段持续时间（周）", plot.x + plot.width / 2, plot.y + plot.height + 78);
-  context.save();
-  context.translate(38, plot.y + plot.height / 2);
-  context.rotate(-Math.PI / 2);
-  context.fillText("当前阶段", 0, 0);
-  context.restore();
-
-  const pointsWithPixels = model.points.map((point) => ({
-    ...point,
-    pixelX: plot.x + point.weeks / model.xAxis.max * plot.width,
-    pixelY: plot.y + (4.5 - point.yValue) / 4 * plot.height,
-  })).sort((left, right) => right.stageValue - left.stageValue || left.weeks - right.weeks);
-  context.font = `700 18px ${FONT_FAMILY}`;
-  const points = layoutMarketQuadrantLabels(pointsWithPixels, plot, (label) => context.measureText(label));
-  points.forEach((point) => drawConnector(context, point, point.labelBox));
-  points.forEach((point) => {
-    roundRect(context, point.labelBox.x, point.labelBox.y, point.labelBox.width, point.labelBox.height, 9);
-    context.fillStyle = "rgba(255,255,255,0.94)";
-    context.fill();
-    context.strokeStyle = point.color;
-    context.lineWidth = 2;
-    context.stroke();
-    context.fillStyle = "#1c2e49";
-    context.font = `700 18px ${FONT_FAMILY}`;
-    context.textAlign = "left";
-    context.fillText(point.label, point.labelBox.x + 13, point.labelBox.y + 27);
-  });
-  points.forEach((point) => {
-    context.fillStyle = point.color;
-    context.strokeStyle = "#ffffff";
-    context.lineWidth = 4;
-    context.beginPath();
-    context.arc(point.pixelX, point.pixelY, 12, 0, Math.PI * 2);
-    context.fill();
-    context.stroke();
-  });
-
-  drawLegend(context, model.groups, width, 1064);
-  context.fillStyle = "#748298";
-  context.font = `17px ${FONT_FAMILY}`;
+  context.fillStyle = "#496474";
+  context.font = `700 23px ${FONT_FAMILY}`;
   context.textAlign = "left";
-  context.fillText(model.confirmationLabel, 70, 1152);
+  context.fillText("LZ-4Stage  /  周线市场观察", 58, 65);
   context.textAlign = "right";
-  context.fillText("阶段分析仅供市场观察，不构成任何投资建议", width - 70, 1152);
+  context.fillText(model.date, width - 58, 65);
+  context.fillStyle = "#172b36";
+  context.textAlign = "left";
+  context.font = `800 57px ${FONT_FAMILY}`;
+  context.fillText(model.title, 58, 152);
+  context.font = `400 30px ${FONT_FAMILY}`;
+  context.fillText(model.summary, 58, 211);
+
+  const cardWidth = 733;
+  const cardHeight = 407;
+  const positions = [[58, 268], [809, 268], [58, 693], [809, 693]];
+  model.cards.forEach((card, index) => drawStageCard(context, card, ...positions[index], cardWidth, cardHeight));
+
+  context.fillStyle = "#496474";
+  context.font = `18px ${FONT_FAMILY}`;
+  context.textAlign = "left";
+  context.fillText(model.dataDateLabel, 58, 1162);
+  context.textAlign = "right";
+  context.fillText("周数为当前主阶段持续时间", width - 58, 1162);
 
   const fileName = safeFileName(`LZ-4Stage-Map-${marketTitle}-阶段象限图-${model.fileDate}.png`);
   return downloadCanvas(canvas, fileName);

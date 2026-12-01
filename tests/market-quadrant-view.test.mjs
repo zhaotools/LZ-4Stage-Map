@@ -43,9 +43,8 @@ test("web labels use real browser text measurements and allow wider boxes", () =
   assert.match(imageSource, /Math\.min\(460, Math\.max\(124, measureText\(point\.label\)\.width \+ 26\)\)/);
 });
 
-test("all stage names and descriptions share the same centered axis position", () => {
+test("web chart keeps stage names and descriptions centered on the axis", () => {
   assert.match(chartSource, /x=\{plot\.x - 58\}[\s\S]*?textAnchor="middle">\{stage\.stage\}/);
   assert.match(chartSource, /x=\{plot\.x - 58\}[\s\S]*?textAnchor="middle">（\{stage\.axisLabel\}）/);
-  assert.match(imageSource, /context\.textAlign = "center";\s*context\.fillText\(stage\.stage, plot\.x - 58/);
-  assert.match(imageSource, /context\.fillText\(`（\$\{stage\.axisLabel\}）`, plot\.x - 58/);
+  assert.match(imageSource, /const DISTRIBUTION_STAGE_ORDER = \["S1", "S2", "S4", "S3"\]/);
 });

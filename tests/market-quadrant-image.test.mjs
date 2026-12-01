@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   buildMarketQuadrantModel,
+  buildStageDistributionModel,
   downloadMarketQuadrantImage,
   layoutMarketQuadrantLabels,
 } from "../app/lib/market-quadrant-image.mjs";
@@ -28,6 +29,23 @@ test("quadrant model maps duration to X, stages to Y and preserves page groups",
   assert.deepEqual(model.xAxis.ticks, [0, 10, 20, 30, 40, 50, 60, 70]);
   assert.deepEqual(model.stages.map((stage) => stage.stage), ["S4", "S3", "S2", "S1"]);
   assert.deepEqual(model.stages.map((stage) => stage.axisLabel), ["下降期", "观察期", "发展期", "早期"]);
+});
+
+test("download distribution follows the clockwise S1–S4 order and sorts long stages by duration", () => {
+  const distribution = buildStageDistributionModel([
+    { code: "s4-long", name: "长期下降", region: "美股", stage: "S4", subStage: "S4B", weeks: 42, stageAsOf: "2026-11-28" },
+    { code: "s2", name: "上升资产", region: "加密", stage: "S2", subStage: "S2", weeks: 3, stageAsOf: "2026-11-30" },
+    { code: "s4-short", name: "新近下降", region: "美股", stage: "S4", subStage: "S4A", weeks: 1, stageAsOf: "2026-11-28" },
+    { code: "s3", name: "观察资产", region: "欧股", stage: "S3", subStage: "S3", weeks: 9, stageAsOf: "2026-11-28" },
+  ], "global", "全球市场", "阶段数据截至：传统市场 2026-11-28｜加密市场 2026-11-30");
+
+  assert.equal(distribution.title, "全球市场资产阶段分布");
+  assert.deepEqual(distribution.cards.map((card) => card.stage), ["S1", "S2", "S4", "S3"]);
+  assert.deepEqual(distribution.cards.map((card) => card.assets.length), [0, 1, 2, 1]);
+  assert.deepEqual(distribution.cards[2].assets.map((asset) => asset.weeks), [1, 42]);
+  assert.equal(distribution.summary, "4 项资产中，2 项处于 S4 下降期，占 50.0%");
+  assert.equal(distribution.date, "2026.11.30");
+  assert.equal(distribution.dataDateLabel, "数据截至  传统市场 2026.11.28  /  加密市场 2026.11.30");
 });
 
 test("Nasdaq 100 uses its market name instead of the NDX short code", () => {
@@ -109,7 +127,7 @@ test("dense assets in one stage receive non-overlapping labels", () => {
   }
 });
 
-test("quadrant export paints a 4:3 PNG and starts the browser download", async () => {
+test("quadrant download paints the four-stage distribution as a 2K PNG", async () => {
   let clicked = false;
   let downloadedAs = "";
   let revoked = "";
@@ -118,7 +136,7 @@ test("quadrant export paints a 4:3 PNG and starts the browser download", async (
   const context = {
     beginPath() {}, moveTo() {}, lineTo() {}, arcTo() {}, closePath() {}, fill() {}, stroke() {}, fillRect() {}, arc() {},
     save() {}, restore() {}, translate() {}, rotate() {}, setLineDash() {}, scale(value) { exportScale = value; },
-    fillText(text) { paintedText.push(text); },
+    fillText(text, x, y) { paintedText.push({ text, x, y }); },
     measureText(text) { return { width: Array.from(text).length * 18 }; },
     createLinearGradient() { return { addColorStop() {} }; },
   };
@@ -155,13 +173,16 @@ test("quadrant export paints a 4:3 PNG and starts the browser download", async (
     assert.equal(canvas.height, 1920);
     assert.equal(exportScale, 1.6);
     assert.equal(canvas.width / canvas.height, 4 / 3);
-    assert.ok(paintedText.includes("A股市场4个资产阶段象限图"));
-    assert.ok(paintedText.includes("X轴：主阶段持续时间（周）｜Y轴：当前阶段（S1–S4）"));
-    assert.ok(paintedText.includes("市场（2个）"));
-    assert.ok(paintedText.includes("行业（2个）"));
-    assert.ok(paintedText.includes("沪深300指数｜S4｜6周"));
-    assert.ok(paintedText.includes("阶段数据截至：2026-10-23"));
-    assert.ok(paintedText.includes("阶段分析仅供市场观察，不构成任何投资建议"));
+    const texts = paintedText.map(({ text }) => text);
+    assert.ok(texts.includes("A股市场资产阶段分布"));
+    assert.ok(texts.includes("4 项资产中，2 项处于 S4 下降期，占 50.0%"));
+    assert.ok(texts.includes("本期无资产处于 S3"));
+    assert.ok(texts.includes("沪深300指数"));
+    assert.ok(texts.includes("数据截至  2026.10.23"));
+    assert.ok(texts.includes("周数为当前主阶段持续时间"));
+    const stageHeadings = paintedText.filter(({ text, y }) => ["S1", "S2", "S3", "S4"].includes(text) && [319, 744].includes(y));
+    assert.deepEqual(stageHeadings.map(({ text }) => text), ["S1", "S2", "S4", "S3"]);
+    assert.ok(stageHeadings[2].x < stageHeadings[3].x, "S4 is bottom left, S3 is bottom right");
   } finally {
     globalThis.document = originalDocument;
     globalThis.window = originalWindow;
