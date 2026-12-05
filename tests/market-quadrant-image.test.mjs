@@ -44,8 +44,17 @@ test("download distribution follows the clockwise S1–S4 order and sorts long s
   assert.deepEqual(distribution.cards.map((card) => card.assets.length), [0, 1, 2, 1]);
   assert.deepEqual(distribution.cards[2].assets.map((asset) => asset.weeks), [1, 42]);
   assert.equal(distribution.summary, "4 项资产中，2 项处于 S4 下降期，占 50.0%");
-  assert.equal(distribution.date, "2026.11.30");
+  assert.equal(distribution.date, "2026.11.28");
+  assert.equal(distribution.fileDate, "2026-11-28");
   assert.equal(distribution.dataDateLabel, "数据截至  传统市场 2026.11.28  /  加密市场 2026.11.30");
+});
+
+test("crypto-only exports keep their own latest date when no traditional market date exists", () => {
+  const distribution = buildStageDistributionModel([
+    { code: "BTC-USD", shortCode: "BTC", region: "加密", stage: "S4", subStage: "S4", weeks: 2, stageAsOf: "2026-11-30" },
+  ], "crypto7", "加密市场", "阶段数据截至：2026-11-30");
+  assert.equal(distribution.date, "2026.11.30");
+  assert.equal(distribution.fileDate, "2026-11-30");
 });
 
 test("Nasdaq 100 uses its market name instead of the NDX short code", () => {

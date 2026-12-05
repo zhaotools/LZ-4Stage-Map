@@ -275,6 +275,10 @@ function displayDate(date) {
 
 export function buildStageDistributionModel(markets, viewKey, marketTitle, confirmationLabel) {
   const quadrant = buildMarketQuadrantModel(markets, viewKey, marketTitle, confirmationLabel);
+  const traditionalDate = viewKey === "global"
+    ? confirmationLabel.match(/传统市场\s*(\d{4}-\d{2}-\d{2})/u)?.[1]
+    : undefined;
+  const fileDate = traditionalDate || quadrant.fileDate;
   const cards = DISTRIBUTION_STAGE_ORDER.map((stage) => ({
     stage,
     label: STAGE_AXIS_LABELS[stage],
@@ -290,10 +294,10 @@ export function buildStageDistributionModel(markets, viewKey, marketTitle, confi
   return {
     title: `${marketTitle}${itemName}阶段分布`,
     summary: `${total} 项${itemName}中，${dominant.assets.length} 项处于 ${dominant.stage} ${dominant.label}，占 ${(dominant.assets.length / (total || 1) * 100).toFixed(1)}%`,
-    date: displayDate(quadrant.fileDate),
+    date: displayDate(fileDate),
     dataDateLabel: confirmationLabel.replace(/^阶段数据截至：/u, "数据截至  ").replace(/-/gu, ".").replace(/\s*｜\s*/gu, "  /  "),
     cards,
-    fileDate: quadrant.fileDate,
+    fileDate,
   };
 }
 
