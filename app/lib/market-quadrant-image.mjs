@@ -1,3 +1,4 @@
+import { aiGroups } from "./ai-industry.mjs";
 import { STAGE_PRESENTATION } from "./stage-presentation.mjs";
 
 const FONT_FAMILY = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif';
@@ -8,6 +9,7 @@ const ASSET_NAME_OVERRIDES = new Map([
 ]);
 
 const GROUPS = {
+  aiIndustry: aiGroups.map(({ label }, i) => [label, label, ["#2878df", "#8b5ac8", "#16a0a2", "#df7a24", "#e14655", "#64748b", "#2e9d58"][i]]),
   global: [
     ["美股", "美股", "#e14655"],
     ["A股", "A股", "#2878df"],
@@ -66,6 +68,7 @@ const COMMODITY_GROUPS = new Map([
 ]);
 
 function groupIdFor(market, viewKey) {
+  if (viewKey === "aiIndustry") return aiGroups.find(g => g.codes.includes(market.code))?.label;
   if (viewKey === "global") return market.region;
   if (viewKey === "usSelected") {
     if (US_MARKET.has(market.code)) return "market";

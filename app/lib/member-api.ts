@@ -4,7 +4,7 @@ import { supabase } from "./supabase";
 import { resolveMapIndexLookup } from "./index-scan.mjs";
 import { tradingViewSymbolFor } from "./tradingview-link.mjs";
 
-export type MemberView = "crypto7" | "commodity" | "usSelected" | "chinaIndices" | "hkSelected" | "crossMarket";
+export type MemberView = "crypto7" | "commodity" | "usSelected" | "aiIndustry" | "chinaIndices" | "hkSelected" | "crossMarket";
 export type MarketView = "global" | MemberView;
 export type TrendRadarRuleId = "s4Recovery" | "s2aEntry" | "s2Early" | "s2Breakdown" | "s4aEntry" | "s4Early";
 export type StockRadarRuleId = "s4Recovery" | "s2aEntry" | "s2Early";

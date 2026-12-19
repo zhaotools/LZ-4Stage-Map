@@ -40,9 +40,10 @@ test("sidebar switches between market maps and cross-market relative trend", () 
   assert.match(pageSource, /mapTitle: "跨市场相对趋势"/);
   const desktopMarketMenu = pageSource.slice(pageSource.indexOf('<nav className="side-nav" aria-label="市场地图">'), pageSource.indexOf('</nav>', pageSource.indexOf('<nav className="side-nav" aria-label="市场地图">')));
   const mobileMarketMenu = pageSource.slice(pageSource.indexOf('id="mobile-market-menu"'), pageSource.indexOf('</div>', pageSource.indexOf('id="mobile-market-menu"')));
-  const expectedMarketOrder = ["global", "usSelected", "chinaIndices", "hkSelected", "commodity", "crypto7"];
+  const expectedMarketOrder = ["global", "usSelected", "aiIndustry", "chinaIndices", "hkSelected", "commodity", "crypto7"];
   for (const [view, label] of [
     ["usSelected", "美股市场"],
+    ["aiIndustry", "AI 产业"],
     ["chinaIndices", "A股市场"],
     ["hkSelected", "港股市场"],
   ]) {
@@ -73,7 +74,7 @@ test("sidebar switches between market maps and cross-market relative trend", () 
   assert.match(pageSource, /requestTrendRadar\(\); \}\}><Radar[^\n]+<span>全球扫描<\/span>/);
   assert.match(pageSource, /requestStockRadar\(\); \}\}><TrendingUp[^\n]+<span>个股扫描<\/span>/);
   assert.doesNotMatch(pageSource, /<select/);
-  assert.match(pageSource, /const memberOnlyViews = new Set<MemberView>\(\["crypto7", "commodity", "usSelected", "chinaIndices", "hkSelected", "crossMarket"\]\)/);
+  assert.match(pageSource, /const memberOnlyViews = new Set<MemberView>\(\["crypto7", "commodity", "usSelected", "aiIndustry", "chinaIndices", "hkSelected", "crossMarket"\]\)/);
   assert.match(pageSource, /if \(!isMember && isMemberView\(nextView\)\)/);
   assert.match(pageSource, /LZ会员专享/);
   assert.match(pageSource, /登录会员账号后查看完整市场趋势地图/);
@@ -341,4 +342,16 @@ test("sidebar switches between market maps and cross-market relative trend", () 
 test("map empty state names stage observations without implying a confirmed change", () => {
   assert.match(pageSource, /<span>本周暂无新的阶段观察变化<\/span>/);
   assert.doesNotMatch(pageSource, /本周暂无新的观察变化/);
+});
+
+test("AI breadth counts confirmed primary stages once and compares unrounded shares", async () => {
+  const { aiGroups, aiBreadth } = await import("../app/lib/ai-industry.mjs");
+  const codes = aiGroups.flatMap(group => group.codes);
+  assert.equal(new Set(codes).size, 20);
+  const rows = codes.map((code, i) => ({code, stage: i < 15 ? "S2" : "S4", previousStage: i < 12 ? "S2" : "S3", observationStage: "S2"}));
+  assert.deepEqual(aiBreadth([...rows, rows[0]]), {current:15, total:20, percent:75, delta:15});
+  assert.equal(aiBreadth(rows.slice(1)).percent, null);
+  delete rows[0].previousStage;
+  assert.equal(aiBreadth(rows).delta, null);
+  assert.equal(aiBreadth(rows, aiGroups[0].codes).percent, 100);
 });
