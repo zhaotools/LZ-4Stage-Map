@@ -380,3 +380,16 @@ test("AI comparison aligns completed weeks, retaining zero and breaking incomple
     {week: "2026-12-14", us: 7, china: 0},
   ]);
 });
+
+test("China AI uses the archived basket only before the switch, with no backfill from IPOs", async () => {
+  const { chinaAiGroups, aiComparisonSeries } = await import("../app/lib/ai-industry.mjs");
+  assert.deepEqual(chinaAiGroups.find(g => g.label === "云计算与大模型").codes,
+    ["9988.HK", "700.HK", "2513.HK", "100.HK"]);
+  const markets = chinaAiGroups.flatMap(g => g.codes).map(code => ({
+    code, aiHistory: [{weekStart: "2026-12-14", stage: 4}],
+  }));
+  const rows = aiComparisonSeries(markets, {effectiveWeek:"2026-12-14", counts: {
+    "2026-11-23": 0, "2026-12-07": 2, "2026-12-14": 5,
+  }});
+  assert.deepEqual(rows.slice(-4).map(r => r.china), [0, null, 2, 0]);
+});

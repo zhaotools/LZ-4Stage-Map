@@ -119,6 +119,7 @@ export type MemberProfile = {
 };
 
 export type MemberSnapshot<TMarket = unknown> = {
+  chinaBreadthArchive?: { effectiveWeek: string; counts: Record<string, number> };
   schemaVersion: string;
   generatedAt: string;
   updateScope: "all" | "traditional" | "crypto";
@@ -225,6 +226,7 @@ export async function getMemberSnapshot<TMarket>(viewKey: MarketView, signal?: A
     }
     return { ...snapshots[0], viewKey, interpretation: undefined,
       commonStageAsOf: snapshots.map(s => s.commonStageAsOf).sort()[0],
+      chinaBreadthArchive: snapshots.find(s => s.viewKey === "aiChina")?.chinaBreadthArchive,
       markets: snapshots.flatMap(s => s.markets) };
   }
   const query = requireClient()

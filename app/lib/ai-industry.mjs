@@ -49,12 +49,14 @@ export const chinaAiGroups = [
   { label: "服务器与网络", codes: ["000977.SZ", "601138.SH", "000938.SZ"] },
   { label: "光通信", codes: ["300308.SZ", "300502.SZ", "300394.SZ"] },
   { label: "电力与散热", codes: ["002837.SZ", "002335.SZ"] },
-  { label: "云计算与大模型", codes: ["9988.HK", "700.HK", "9888.HK", "1024.HK"] },
+  { label: "云计算与大模型", codes: ["9988.HK", "700.HK", "2513.HK", "100.HK"] },
   { label: "AI 软件应用", codes: ["688111.SH", "002230.SZ", "268.HK"] },
 ];
 
 // Calendar weeks keep holidays visible and prevent matching different markets by array index.
-export function aiComparisonSeries(markets) {
+/** @param {{code: string, aiHistory?: {weekStart: string, stage: number}[]}[]} markets
+ * @param {{effectiveWeek: string, counts: Record<string, number>}} [archive] */
+export function aiComparisonSeries(markets, archive = undefined) {
   const byCode = new Map(markets.map(m => [m.code, new Map(
     (m.aiHistory ?? []).map(row => [row.weekStart, row.stage])
   )]));
@@ -68,6 +70,9 @@ export function aiComparisonSeries(markets) {
   }
   return Array.from({ length: 26 }, (_, i) => {
     const week = new Date(last - (25 - i) * 604800000).toISOString().slice(0, 10);
-    return { week, us: count(aiGroups, week), china: count(chinaAiGroups, week) };
+    const china = archive && week < archive.effectiveWeek
+      ? archive.counts[week] ?? null
+      : count(chinaAiGroups, week);
+    return { week, us: count(aiGroups, week), china };
   });
 }

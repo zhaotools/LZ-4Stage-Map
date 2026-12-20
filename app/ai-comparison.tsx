@@ -1,3 +1,4 @@
+import type { MemberSnapshot } from "./lib/member-api";
 import { useMemo, useState } from "react";
 import { aiComparisonSeries, aiGroups, chinaAiGroups } from "./lib/ai-industry.mjs";
 
@@ -8,8 +9,8 @@ const lines = [
 const signed = (n: number) => (n > 0 ? "+" : "") + n;
 const percent = (count: number, total: number) => count * 100 / total;
 
-export function AiComparison({ markets }: { markets: { code: string }[] }) {
-  const rows = useMemo(() => aiComparisonSeries(markets), [markets]);
+export function AiComparison({ markets, archive }: { markets: { code: string }[]; archive?: MemberSnapshot["chinaBreadthArchive"] }) {
+  const rows = useMemo(() => aiComparisonSeries(markets, archive), [markets, archive]);
   const [week, setWeek] = useState("");
   if (!rows.length) return <section className="map-panel">暂无已确认的产业广度数据</section>;
   const index = week ? Math.max(0, rows.findIndex(row => row.week === week)) : rows.length - 1;
@@ -66,6 +67,9 @@ export function AiComparison({ markets }: { markets: { code: string }[] }) {
         </g>)}
       </svg>
     </div>
+    {archive && rows.some(r => r.week < archive.effectiveWeek) && (
+      <p>自 {archive.effectiveWeek} 当周起，中国 AI 产业以智谱、MiniMax 替换百度、快手。此前各周保留原样本广度。</p>
+    )}
     <p>近 26 周 · 蓝线为美股，橙线为中国。点击图中任一周查看详情。日期为当周周一，按已收盘周线对齐，样本不足的周留空。</p>
   </section>;
 }

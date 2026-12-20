@@ -145,6 +145,7 @@ function isMemberView(view: View): view is MemberView {
 }
 
 const displayMeta: Record<string, { shortCode: string; cols: number; rows: number }> = {
+  "100.HK": { shortCode: "0100", cols: 2, rows: 1 },
   "GSPC.INDEX": { shortCode: "SPX", cols: 3, rows: 2 },
   NDQ: { shortCode: "NDX", cols: 3, rows: 2 },
   RSP: { shortCode: "RSP", cols: 2, rows: 1 },
@@ -1794,7 +1795,7 @@ export default function Home() {
             <StockRadarPage snapshot={stockRadarSnapshot} markets={stockRadarSnapshot.matches} filter={stockRadarFilter} region={stockRadarRegion} onFilterChange={setStockRadarFilter} onRegionChange={setStockRadarRegion} />
           ) : radarActive && radarSnapshot ? (
             <TrendRadarPage snapshot={radarSnapshot} markets={radarMarkets} filter={radarFilter} region={radarRegion} scanMode={radarScanMode} onFilterChange={setRadarFilter} onRegionChange={setRadarRegion} onScanModeChange={(mode) => { setRadarScanMode(mode); setRadarFilter("all"); setRadarRegion("全部"); }} />
-          ) : view === "aiComparison" ? <AiComparison markets={activeUniverse} /> : <>
+          ) : view === "aiComparison" ? <AiComparison markets={activeUniverse} archive={memberSnapshots.aiComparison?.chinaBreadthArchive} /> : <>
           <div className="filterbar">
             <div className="region-tabs" role="group" aria-label="市场筛选">{activeViewMeta.regions.map((item) => <button key={item} className={region === item ? "active" : ""} onClick={() => setRegion(item)}>{view !== "global" && item === "全球" ? "全部" : displayRegionName(item)}</button>)}</div>
             <section className="stage-distribution" aria-label="阶段分布筛选">
