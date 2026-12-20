@@ -4,7 +4,7 @@ import { supabase } from "./supabase";
 import { resolveMapIndexLookup } from "./index-scan.mjs";
 import { tradingViewSymbolFor } from "./tradingview-link.mjs";
 
-export type MemberView = "crypto7" | "commodity" | "usSelected" | "aiIndustry" | "chinaIndices" | "hkSelected" | "crossMarket";
+export type MemberView = "crypto7" | "commodity" | "usSelected" | "aiIndustry" | "aiChina" | "aiComparison" | "chinaIndices" | "hkSelected" | "crossMarket";
 export type MarketView = "global" | MemberView;
 export type TrendRadarRuleId = "s4Recovery" | "s2aEntry" | "s2Early" | "s2Breakdown" | "s4aEntry" | "s4Early";
 export type StockRadarRuleId = "s4Recovery" | "s2aEntry" | "s2Early";
@@ -214,6 +214,19 @@ export function isProfileActive(profile: MemberProfile, now = new Date()) {
 }
 
 export async function getMemberSnapshot<TMarket>(viewKey: MarketView, signal?: AbortSignal): Promise<MemberSnapshot<TMarket>> {
+  if (viewKey === "aiComparison") {
+    // Fetch both universes in one statement so a weekly publication cannot split them.
+    const pair = requireClient().from("market_snapshots").select("payload").in("view_key", ["aiIndustry", "aiChina"]);
+    const { data, error } = await (signal ? pair.abortSignal(signal) : pair);
+    if (error) throw error;
+    const snapshots = data.map(row => row.payload as MemberSnapshot<TMarket>);
+    if (snapshots.length !== 2 || snapshots[0].generatedAt !== snapshots[1].generatedAt) {
+      throw new Error("AI 产业数据尚未同步");
+    }
+    return { ...snapshots[0], viewKey, interpretation: undefined,
+      commonStageAsOf: snapshots.map(s => s.commonStageAsOf).sort()[0],
+      markets: snapshots.flatMap(s => s.markets) };
+  }
   const query = requireClient()
     .from("market_snapshots")
     .select("payload")

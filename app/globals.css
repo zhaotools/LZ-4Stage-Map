@@ -354,3 +354,42 @@ footer span:last-child { text-align: right; }
   .view-aiIndustry .map-tile > strong { font-size: 15px; }
   .view-aiIndustry .map-tile > span { font-size: 10px; }
 }
+
+@media (min-width: 781px) {
+  .sidebar { overflow-y: auto; }
+}
+@media (min-width: 941px) {
+  .view-aiChina .map-group:nth-child(3), .view-aiChina .map-group:nth-child(4) { grid-column: span 5; }
+  .view-aiChina .ai-size-4 { grid-column: 1 / -1; grid-row: 4; }
+}
+@media (max-width: 780px) {
+  .mobile-cross-market-menu .mobile-dropdown-panel { right: 0; left: auto; }
+  .mobile-menu-trigger { padding: 0 3px; justify-content: center; gap: 2px; }
+  .mobile-menu-trigger svg:first-child { display: none; }
+  .mobile-menu-trigger svg:last-child { margin-left: 0; }
+}
+@media (max-width: 600px) {
+  .view-aiChina .ai-size-4 .map-tiles { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-flow: row; }
+  .view-aiChina .ai-size-4 .map-tile { grid-column: span 1 !important; }
+  .mobile-menu-trigger svg:last-child { display: none; }
+}
+.ai-comparison p, .ai-metrics article { font-size: 13px; color: #526782; }
+.ai-comparison h2 { margin: 8px 0; font-size: 22px; }
+.ai-metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 24px 0; }
+.ai-metrics article { padding: 18px; background: #f6f9fe; border: 1px solid var(--line); border-radius: 12px; }
+.ai-metrics h3 { font-size: 14px; margin: 0; }
+.ai-metrics strong { display: inline-block; font-size: 30px; margin: 6px 4px 6px 0; color: var(--ink); }
+.ai-week { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; }
+.ai-week button { color: #245ac7; border: 1px solid var(--line); border-radius: 8px; padding: 7px; cursor: pointer; }
+.ai-week button:disabled { color: #96a4ba; cursor: default; }
+.ai-plot { overflow-x: auto; margin: 16px auto; }
+.ai-plot svg { display: block; width: 100%; fill: #526782; font-size: 15px; }
+@media (max-width: 640px) {
+  .ai-metrics { grid-template-columns: repeat(2,1fr); gap: 6px; }
+  .ai-metrics article { padding: 10px; font-size: 11px; }
+  .ai-metrics article:last-child { grid-column: span 2; }
+  .ai-metrics strong { font-size: 22px; }
+  .ai-week { gap: 5px; font-size: 11px; flex-wrap: wrap; }
+}
+
+@media (max-width: 600px) { .ai-plot svg { font-size: 22px; } }

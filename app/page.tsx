@@ -1,7 +1,8 @@
 "use client";
 
 import { type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent, type PointerEvent, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { aiGroups, aiBreadth } from "./lib/ai-industry.mjs";
+import { AiComparison } from "./ai-comparison";
+import { chinaAiGroups, aiGroups, aiBreadth } from "./lib/ai-industry.mjs";
 import { flushSync } from "react-dom";
 import { createHoverResumeGuard } from "@/app/lib/hover-resume.mjs";
 import {
@@ -136,7 +137,7 @@ type StockRadarMarket = Market & {
   matchRules: StockRadarRuleId[];
 };
 
-const memberOnlyViews = new Set<MemberView>(["crypto7", "commodity", "usSelected", "aiIndustry", "chinaIndices", "hkSelected", "crossMarket"]);
+const memberOnlyViews = new Set<MemberView>(["crypto7", "commodity", "usSelected", "aiIndustry", "aiChina", "aiComparison", "chinaIndices", "hkSelected", "crossMarket"]);
 const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() ?? "";
 
 function isMemberView(view: View): view is MemberView {
@@ -271,11 +272,18 @@ const radarRuleIds: Record<RadarScanMode, TrendRadarRuleId[]> = {
 const regions: Region[] = ["全球", "美股", "A股", "港股", "日韩股市", "欧股", "大宗·宏观", "加密"];
 const marketRegions: MarketRegion[] = ["美股", "A股", "港股", "日韩股市", "欧股", "大宗·宏观", "加密"];
 const crossMarketRegions: MarketRegion[] = ["加密与科技", "美股内部结构", "区域市场对比", "宏观资产轮动"];
+const aiMenu = [
+  ["aiIndustry", "美股 AI 产业"],
+  ["aiChina", "中国 AI 产业"],
+  ["aiComparison", "产业广度对比"],
+] as const;
 const viewMeta: Record<View, { mapKicker: string; mapTitle: string; regions: Region[]; groups: MarketRegion[] }> = {
   global: { mapKicker: "GLOBAL MARKET", mapTitle: "全球市场", regions, groups: marketRegions },
   crypto7: { mapKicker: "CRYPTO MARKET", mapTitle: "加密市场", regions: ["全球", "美股", "加密"], groups: ["加密", "美股"] },
   commodity: { mapKicker: "COMMODITY MARKET", mapTitle: "商品市场", regions: ["全球"], groups: ["大宗·宏观"] },
-  aiIndustry: { mapKicker: "AI INDUSTRY", mapTitle: "AI 产业", regions: ["全球"], groups: ["美股"] },
+  aiChina: { mapKicker: "CHINA AI INDUSTRY", mapTitle: "中国 AI 产业", regions: ["全球"], groups: ["A股", "港股"] },
+  aiComparison: { mapKicker: "AI BREADTH", mapTitle: "产业广度对比", regions: ["全球"], groups: [] },
+  aiIndustry: { mapKicker: "US AI INDUSTRY", mapTitle: "美股 AI 产业", regions: ["全球"], groups: ["美股"] },
   usSelected: { mapKicker: "US MARKET", mapTitle: "美股市场", regions: ["全球", "美股", "大宗·宏观"], groups: ["美股", "大宗·宏观"] },
   chinaIndices: { mapKicker: "CHINA MARKET", mapTitle: "A股市场", regions: ["全球", "A股"], groups: ["A股"] },
   hkSelected: { mapKicker: "HONG KONG MARKET", mapTitle: "港股市场", regions: ["全球", "港股"], groups: ["港股"] },
@@ -284,7 +292,9 @@ const viewMeta: Record<View, { mapKicker: string; mapTitle: string; regions: Reg
 const mapPageTitles: Record<View, string> = {
   global: "全球市场趋势地图",
   usSelected: "美股市场趋势地图",
-  aiIndustry: "AI 产业趋势地图",
+  aiIndustry: "美股 AI 产业趋势地图",
+  aiChina: "中国 AI 产业趋势地图",
+  aiComparison: "产业广度对比",
   chinaIndices: "A股市场趋势地图",
   hkSelected: "港股市场趋势地图",
   commodity: "商品市场趋势地图",
@@ -295,6 +305,7 @@ const collectionOrder: Partial<Record<View, string[]>> = {
   global: ["GSPC.INDEX", "NDQ", "SOXX", "VIX", "000300.SH", "SZ399006", "HSI", "HSTECH", "N225", "KOSPI", "STOXX50E", "DXY", "US10Y", "XAU", "CL", "BTC-USD", "ETH-USD"],
   crypto7: ["HOOD", "CRCL", "COIN", "MSTR", "BTC-USD", "ETH-USD", "SOL-USD", "HYPE-USD"],
   commodity: ["DJP", "XAU", "XAG", "HG", "ALI", "CL", "NG", "ZC", "ZW", "ZS"],
+  aiChina: chinaAiGroups.flatMap(group => group.codes),
   aiIndustry: aiGroups.flatMap(group => group.codes),
   usSelected: ["GSPC.INDEX", "NDQ", "RSP", "IWM", "VIX", "SOXX", "XLF", "XLE", "XLV", "XLI", "XLY", "NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "TSLA", "BRK.B", "WMT", "DXY", "US10Y"],
   chinaIndices: ["000510.SH", "000300.SH", "000905.SH", "000852.SH", "000984.SH", "SZ399006", "000688.SH", "000985.SH", "931865.CSI", "930651.CSI", "399975.SZ", "399986.SZ", "930708.CSI", "399933.SZ", "399997.SZ", "930997.CSI"],
@@ -427,8 +438,8 @@ function MarketMapGroup({ group, className, items, stageFilter, compact, dense, 
   );
 }
 
-function AiBreadth({ markets }: { markets: Market[] }) {
-  const summary = aiBreadth(markets);
+function AiBreadth({ markets, groups }: { markets: Market[]; groups: typeof aiGroups }) {
+  const summary = aiBreadth(markets, groups.flatMap(group => group.codes));
   const format = (n: number) => Number(n.toFixed(1));
   function metric({ current, total, percent, delta }: ReturnType<typeof aiBreadth>) {
     return <>
@@ -440,7 +451,7 @@ function AiBreadth({ markets }: { markets: Market[] }) {
   }
   return <section className="ai-breadth" aria-label="AI 产业趋势广度">
     <div><h3>AI 产业趋势广度</h3>{metric(summary)}<p>已确认 S2 的标的占比，含全部 S2 子阶段</p></div>
-    <div className="ai-sectors">{aiGroups.map(({ label, codes }) => {
+    <div className="ai-sectors">{groups.map(({ label, codes }) => {
       const stats = aiBreadth(markets, codes);
       return <div key={label}><h4>{label}</h4>{metric(stats)}
         <div className="ai-track"><div style={{ width: (stats.percent ?? 0) + "%" }} /></div>
@@ -452,9 +463,10 @@ function AiBreadth({ markets }: { markets: Market[] }) {
 function GlobalStageMap({ source, region, stageFilter, view, onMarketMove, onMarketLeave, onMarketFocus, onMarketPointerDown, onMarketTap }: { source: Market[]; region: Region; stageFilter: Stage | "全部"; view: View; onMarketMove: (item: Market, event: PointerEvent<HTMLButtonElement>) => void; onMarketLeave: () => void; onMarketFocus: (item: Market, element: HTMLButtonElement) => void; onMarketPointerDown: (pointerType: string) => void; onMarketTap: (item: Market, event: ReactMouseEvent<HTMLButtonElement>) => void }) {
   const groups = region === "全球" ? viewMeta[view].groups : [region as MarketRegion];
   const dense = view === "commodity" || view === "usSelected" || view === "chinaIndices" || view === "hkSelected";
-  if (view === "aiIndustry") {
-    return <div className="market-map view-aiIndustry">
-      {aiGroups.map(({ label, codes }) => <MarketMapGroup key={label} group={label}
+  if (view === "aiIndustry" || view === "aiChina") {
+    const sectors = view === "aiChina" ? chinaAiGroups : aiGroups;
+    return <div className={"market-map view-aiIndustry" + (view === "aiChina" ? " view-aiChina" : "")}>
+      {sectors.map(({ label, codes }) => <MarketMapGroup key={label} group={label}
         className={"ai-size-" + codes.length} items={source.filter(m => codes.includes(m.code))}
         stageFilter={stageFilter} compact={false} dense
         {...{ onMarketMove, onMarketLeave, onMarketFocus, onMarketPointerDown, onMarketTap }} />)}
@@ -792,9 +804,10 @@ export default function Home() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [changingPassword, setChangingPassword] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState<"market" | "crossMarket" | "tools" | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<"market" | "ai" | "crossMarket" | "tools" | null>(null);
   const [loadingMemberView, setLoadingMemberView] = useState<ProtectedPage | null>(null);
   const [view, setView] = useState<View>("global");
+  const aiMenuActive = ["aiIndustry", "aiChina", "aiComparison"].includes(view);
   const [radarActive, setRadarActive] = useState(false);
   const [stockRadarActive, setStockRadarActive] = useState(false);
   const [myScanActive, setMyScanActive] = useState(false);
@@ -1561,11 +1574,18 @@ export default function Home() {
               <nav className="side-nav" aria-label="市场地图">
                 <button className={`nav-item ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "global" ? "active" : ""}`} onClick={() => requestView("global")} aria-pressed={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "global"}><Grid2X2 size={18} /><span>全球市场</span></button>
                 <button className={`nav-item ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "usSelected" ? "active" : ""}`} onClick={() => requestView("usSelected")} aria-pressed={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "usSelected"}><TrendingUp size={18} /><span className="nav-label">{!isMember && <LockKeyhole className="nav-lock" size={11} aria-hidden="true" />}美股市场</span></button>
-                <button className={`nav-item ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "aiIndustry" ? "active" : ""}`} onClick={() => requestView("aiIndustry")} aria-pressed={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "aiIndustry"}><Cpu size={18} /><span className="nav-label">{!isMember && <LockKeyhole className="nav-lock" size={11} aria-hidden="true" />}AI 产业</span></button>
                 <button className={`nav-item ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "chinaIndices" ? "active" : ""}`} onClick={() => requestView("chinaIndices")} aria-pressed={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "chinaIndices"}><Landmark size={18} /><span className="nav-label">{!isMember && <LockKeyhole className="nav-lock" size={11} aria-hidden="true" />}A股市场</span></button>
                 <button className={`nav-item ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "hkSelected" ? "active" : ""}`} onClick={() => requestView("hkSelected")} aria-pressed={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "hkSelected"}><Building2 size={18} /><span className="nav-label">{!isMember && <LockKeyhole className="nav-lock" size={11} aria-hidden="true" />}港股市场</span></button>
                 <button className={`nav-item ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "commodity" ? "active" : ""}`} onClick={() => requestView("commodity")} aria-pressed={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "commodity"}><Gem size={18} /><span className="nav-label">{!isMember && <LockKeyhole className="nav-lock" size={11} aria-hidden="true" />}商品市场</span></button>
                 <button className={`nav-item ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "crypto7" ? "active" : ""}`} onClick={() => requestView("crypto7")} aria-pressed={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "crypto7"}><BarChart3 size={18} /><span className="nav-label">{!isMember && <LockKeyhole className="nav-lock" size={11} aria-hidden="true" />}加密市场</span></button>
+              </nav>
+            </section>
+            <section className="side-nav-section" aria-labelledby="ai-navigation-title">
+              <h2 id="ai-navigation-title">AI 产业地图</h2>
+              <nav className="side-nav" aria-label="AI 产业地图">
+                {aiMenu.map(([key, label]) => (
+                  <button key={key} className={`nav-item ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === key ? "active" : ""}`} onClick={() => requestView(key)} aria-pressed={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === key}><Cpu size={18} /><span className="nav-label">{!isMember && <LockKeyhole className="nav-lock" size={11} aria-hidden="true" />}{label}</span></button>
+                ))}
               </nav>
             </section>
             <section className="side-nav-section" aria-labelledby="cross-market-navigation-title">
@@ -1587,7 +1607,7 @@ export default function Home() {
             <div className="mobile-nav-menu">
               <button
                 type="button"
-                className={`mobile-menu-trigger ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view !== "crossMarket" ? "active" : ""} ${mobileMenuOpen === "market" ? "open" : ""}`}
+                className={`mobile-menu-trigger ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view !== "crossMarket" && !aiMenuActive ? "active" : ""} ${mobileMenuOpen === "market" ? "open" : ""}`}
                 onClick={() => setMobileMenuOpen((current) => current === "market" ? null : "market")}
                 aria-label="手机端市场地图"
                 aria-haspopup="menu"
@@ -1600,11 +1620,30 @@ export default function Home() {
                 <div className="mobile-dropdown-panel" id="mobile-market-menu" role="menu" aria-label="市场地图">
                   <button type="button" role="menuitem" className={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "global" ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView("global"); }}><Grid2X2 size={15} /><span>全球</span></button>
                   <button type="button" role="menuitem" className={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "usSelected" ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView("usSelected"); }}><TrendingUp size={15} /><span>美股</span>{!isMember && <LockKeyhole className="mobile-menu-lock" size={11} aria-hidden="true" />}</button>
-                  <button type="button" role="menuitem" className={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "aiIndustry" ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView("aiIndustry"); }}><Cpu size={15} /><span>AI 产业</span>{!isMember && <LockKeyhole className="mobile-menu-lock" size={11} aria-hidden="true" />}</button>
                   <button type="button" role="menuitem" className={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "chinaIndices" ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView("chinaIndices"); }}><Landmark size={15} /><span>A股</span>{!isMember && <LockKeyhole className="mobile-menu-lock" size={11} aria-hidden="true" />}</button>
                   <button type="button" role="menuitem" className={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "hkSelected" ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView("hkSelected"); }}><Building2 size={15} /><span>港股</span>{!isMember && <LockKeyhole className="mobile-menu-lock" size={11} aria-hidden="true" />}</button>
                   <button type="button" role="menuitem" className={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "commodity" ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView("commodity"); }}><Gem size={15} /><span>商品</span>{!isMember && <LockKeyhole className="mobile-menu-lock" size={11} aria-hidden="true" />}</button>
                   <button type="button" role="menuitem" className={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "crypto7" ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView("crypto7"); }}><BarChart3 size={15} /><span>加密</span>{!isMember && <LockKeyhole className="mobile-menu-lock" size={11} aria-hidden="true" />}</button>
+                </div>
+              )}
+            </div>
+            <div className="mobile-nav-menu mobile-ai-menu">
+              <button
+                type="button"
+                className={`mobile-menu-trigger ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && aiMenuActive ? "active" : ""} ${mobileMenuOpen === "ai" ? "open" : ""}`}
+                onClick={() => setMobileMenuOpen((current) => current === "ai" ? null : "ai")}
+                aria-label="手机端AI 产业地图"
+                aria-haspopup="menu"
+                aria-expanded={mobileMenuOpen === "ai"}
+                aria-controls="mobile-ai-menu"
+              >
+                <Cpu size={15} /><span>AI 产业</span><ChevronDown size={13} aria-hidden="true" />
+              </button>
+              {mobileMenuOpen === "ai" && (
+                <div className="mobile-dropdown-panel" id="mobile-ai-menu" role="menu" aria-label="AI 产业地图">
+                {aiMenu.map(([key, label]) => (
+                  <button key={key} type="button" role="menuitem" className={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === key ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView(key); }}><Cpu size={15} /><span>{label}</span>{!isMember && <LockKeyhole className="mobile-menu-lock" size={11} aria-hidden="true" />}</button>
+                ))}
                 </div>
               )}
             </div>
@@ -1755,7 +1794,7 @@ export default function Home() {
             <StockRadarPage snapshot={stockRadarSnapshot} markets={stockRadarSnapshot.matches} filter={stockRadarFilter} region={stockRadarRegion} onFilterChange={setStockRadarFilter} onRegionChange={setStockRadarRegion} />
           ) : radarActive && radarSnapshot ? (
             <TrendRadarPage snapshot={radarSnapshot} markets={radarMarkets} filter={radarFilter} region={radarRegion} scanMode={radarScanMode} onFilterChange={setRadarFilter} onRegionChange={setRadarRegion} onScanModeChange={(mode) => { setRadarScanMode(mode); setRadarFilter("all"); setRadarRegion("全部"); }} />
-          ) : <>
+          ) : view === "aiComparison" ? <AiComparison markets={activeUniverse} /> : <>
           <div className="filterbar">
             <div className="region-tabs" role="group" aria-label="市场筛选">{activeViewMeta.regions.map((item) => <button key={item} className={region === item ? "active" : ""} onClick={() => setRegion(item)}>{view !== "global" && item === "全球" ? "全部" : displayRegionName(item)}</button>)}</div>
             <section className="stage-distribution" aria-label="阶段分布筛选">
@@ -1790,7 +1829,7 @@ export default function Home() {
                 <button type="button" className={mapDisplay === "quadrant" ? "active" : ""} onClick={() => { setMapDisplay("quadrant"); closeMarketCard(); }} aria-pressed={mapDisplay === "quadrant"}><Grid2X2 size={14} />象限图</button>
               </div>
             </div>
-            {view === "aiIndustry" && <AiBreadth markets={activeUniverse} />}
+            {(view === "aiIndustry" || view === "aiChina") && <AiBreadth markets={activeUniverse} groups={view === "aiChina" ? chinaAiGroups : aiGroups} />}
             {mapDisplay === "trend"
               ? <GlobalStageMap source={regionData} region={region} stageFilter={stageFilter} view={view} onMarketMove={handleMarketMove} onMarketLeave={() => { if (!touchCardOpen) setHoveredMarket(null); }} onMarketFocus={handleMarketFocus} onMarketPointerDown={handleMarketPointerDown} onMarketTap={handleMarketTap} />
               : <Suspense fallback={<div className="market-quadrant-empty">象限图加载中…</div>}><MarketQuadrantChart markets={regionData} view={view} marketTitle={activeViewMeta.mapTitle} confirmationLabel={interpretationConfirmationLabel} stageFilter={stageFilter} /></Suspense>}

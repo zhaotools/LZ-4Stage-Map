@@ -40,10 +40,9 @@ test("sidebar switches between market maps and cross-market relative trend", () 
   assert.match(pageSource, /mapTitle: "跨市场相对趋势"/);
   const desktopMarketMenu = pageSource.slice(pageSource.indexOf('<nav className="side-nav" aria-label="市场地图">'), pageSource.indexOf('</nav>', pageSource.indexOf('<nav className="side-nav" aria-label="市场地图">')));
   const mobileMarketMenu = pageSource.slice(pageSource.indexOf('id="mobile-market-menu"'), pageSource.indexOf('</div>', pageSource.indexOf('id="mobile-market-menu"')));
-  const expectedMarketOrder = ["global", "usSelected", "aiIndustry", "chinaIndices", "hkSelected", "commodity", "crypto7"];
+  const expectedMarketOrder = ["global", "usSelected", "chinaIndices", "hkSelected", "commodity", "crypto7"];
   for (const [view, label] of [
     ["usSelected", "美股市场"],
-    ["aiIndustry", "AI 产业"],
     ["chinaIndices", "A股市场"],
     ["hkSelected", "港股市场"],
   ]) {
@@ -51,6 +50,7 @@ test("sidebar switches between market maps and cross-market relative trend", () 
     assert.ok(navLine?.includes(`${label}</span>`));
   }
   for (const menuSource of [desktopMarketMenu, mobileMarketMenu]) {
+    assert.doesNotMatch(menuSource, /aiIndustry|aiChina|aiComparison/);
     for (let index = 1; index < expectedMarketOrder.length; index += 1) {
       assert.ok(menuSource.indexOf(`requestView("${expectedMarketOrder[index - 1]}")`) < menuSource.indexOf(`requestView("${expectedMarketOrder[index]}")`));
     }
@@ -74,7 +74,7 @@ test("sidebar switches between market maps and cross-market relative trend", () 
   assert.match(pageSource, /requestTrendRadar\(\); \}\}><Radar[^\n]+<span>全球扫描<\/span>/);
   assert.match(pageSource, /requestStockRadar\(\); \}\}><TrendingUp[^\n]+<span>个股扫描<\/span>/);
   assert.doesNotMatch(pageSource, /<select/);
-  assert.match(pageSource, /const memberOnlyViews = new Set<MemberView>\(\["crypto7", "commodity", "usSelected", "aiIndustry", "chinaIndices", "hkSelected", "crossMarket"\]\)/);
+  assert.match(pageSource, /const memberOnlyViews = new Set<MemberView>\(\["crypto7", "commodity", "usSelected", "aiIndustry", "aiChina", "aiComparison", "chinaIndices", "hkSelected", "crossMarket"\]\)/);
   assert.match(pageSource, /if \(!isMember && isMemberView\(nextView\)\)/);
   assert.match(pageSource, /LZ会员专享/);
   assert.match(pageSource, /登录会员账号后查看完整市场趋势地图/);
@@ -354,4 +354,29 @@ test("AI breadth counts confirmed primary stages once and compares unrounded sha
   delete rows[0].previousStage;
   assert.equal(aiBreadth(rows).delta, null);
   assert.equal(aiBreadth(rows, aiGroups[0].codes).percent, 100);
+});
+
+test("AI navigation separates both AI maps and the comparison on desktop and mobile", () => {
+  assert.match(pageSource, /aria-label="AI 产业地图"/);
+  assert.match(pageSource, /aria-label="手机端AI 产业地图"/);
+  assert.equal(pageSource.match(/aiMenu\.map/g).length, 2);
+  assert.match(pageSource, /美股 AI 产业[\s\S]*中国 AI 产业[\s\S]*产业广度对比/);
+});
+
+test("AI comparison aligns completed weeks, retaining zero and breaking incomplete series", async () => {
+  const { aiComparisonSeries, aiGroups, chinaAiGroups } = await import("../app/lib/ai-industry.mjs");
+  const cn = chinaAiGroups.flatMap(g => g.codes);
+  assert.equal(new Set(cn).size, 20);
+  assert.equal(cn.filter(code => code.endsWith(".HK")).length, 5);
+  const codes = [...aiGroups.flatMap(g => g.codes), ...cn];
+  const markets = codes.map((code, i) => ({code, aiHistory: [
+    {weekStart: "2026-12-14", stage: i < 7 ? 2 : 4},
+    ...(i === 21 ? [] : [{weekStart: "2026-12-07", stage: 2}]),
+    {weekStart: "2026-11-30", stage: 2},
+  ]}));
+  assert.deepEqual(aiComparisonSeries(markets).slice(-3), [
+    {week: "2026-11-30", us: 20, china: 20},
+    {week: "2026-12-07", us: 20, china: null},
+    {week: "2026-12-14", us: 7, china: 0},
+  ]);
 });
