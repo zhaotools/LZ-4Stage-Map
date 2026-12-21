@@ -64,7 +64,13 @@ export function aiComparisonSeries(markets, archive = undefined) {
   if (!weeks.length) return [];
   const last = Date.parse(weeks.sort().at(-1));
   function count(groups, week) {
-    const stages = groups.flatMap(g => g.codes).map(code => byCode.get(code)?.get(week));
+    const stages = groups.flatMap(g => g.codes).map(code => {
+      const history = byCode.get(code);
+      const stage = history?.get(week);
+      if (stage !== undefined || groups !== chinaAiGroups) return stage;
+      const prior = n => new Date(Date.parse(week) - n * 604800000).toISOString().slice(0, 10);
+      return history?.get(prior(1)) ?? history?.get(prior(2));
+    });
     return stages.every(stage => [1, 2, 3, 4].includes(stage))
       ? stages.filter(stage => stage === 2).length : null;
   }

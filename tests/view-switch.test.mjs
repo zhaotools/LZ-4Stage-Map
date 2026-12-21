@@ -363,7 +363,7 @@ test("AI navigation separates both AI maps and the comparison on desktop and mob
   assert.match(pageSource, /美股 AI 产业[\s\S]*中国 AI 产业[\s\S]*产业广度对比/);
 });
 
-test("AI comparison aligns completed weeks, retaining zero and breaking incomplete series", async () => {
+test("AI comparison aligns completed weeks, retaining zero and carrying prior confirmed China stages", async () => {
   const { aiComparisonSeries, aiGroups, chinaAiGroups } = await import("../app/lib/ai-industry.mjs");
   const cn = chinaAiGroups.flatMap(g => g.codes);
   assert.equal(new Set(cn).size, 20);
@@ -378,7 +378,7 @@ test("AI comparison aligns completed weeks, retaining zero and breaking incomple
   assert.equal(aiComparisonSeries(markets)[0].week, "2025-12-22");
   assert.deepEqual(aiComparisonSeries(markets).slice(-3), [
     {week: "2026-11-30", us: 20, china: 20},
-    {week: "2026-12-07", us: 20, china: null},
+    {week: "2026-12-07", us: 20, china: 20},
     {week: "2026-12-14", us: 7, china: 0},
   ]);
 });

@@ -66,14 +66,14 @@ export function AiComparison({ markets, archive }: { markets: { code: string }[]
           <line x1={x(0)} x2={x(rows.length - 1)} y1={y(t)} y2={y(t)} stroke="#dce5f1" strokeDasharray="4 4" />
         </g>)}
         <line x1={x(index)} x2={x(index)} y1={y(100)} y2={y(0)} stroke="#8095b5" />
-        {lines.map(({ key, color, total }) => <g key={key} stroke={color} strokeWidth="2" strokeDasharray={key === "china" ? "6 3" : undefined}>
+        {lines.map(({ key, color, total }) => <g key={key} stroke={color} strokeWidth="2">
           {rows.map((r,i) => {
             const n = r[key], prev = rows[i-1]?.[key];
             if (n === null) return null;
             const cy = y(percent(n, total));
             return <g key={r.week}>
               {prev != null && <line x1={x(i-1)} y1={y(percent(prev,total))} x2={x(i)} y2={cy} />}
-              <circle strokeDasharray="none" cx={x(i)} cy={cy} r={i === index ? 4 : 1.8} fill="white" />
+              <circle cx={x(i)} cy={cy} r={i === index ? 4 : 1.8} fill="white" />
             </g>;
           })}
         </g>)}
@@ -86,6 +86,6 @@ export function AiComparison({ markets, archive }: { markets: { code: string }[]
     {archive && rows.some(r => r.week < archive.effectiveWeek) && (
       <p>自 {archive.effectiveWeek} 当周起，中国 AI 产业以智谱、MiniMax 替换百度、快手。此前按原样本统计。</p>
     )}
-    <p>蓝线为美股，橙线为中国。点击查看各周数据，日期为周一，样本不足时留空。</p>
+    <p>蓝线为美股，橙线为中国。日期为周一。中国样本缺周线时沿用该股最近确认阶段，最多 2 周。</p>
   </section>;
 }
