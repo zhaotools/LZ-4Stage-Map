@@ -374,6 +374,8 @@ test("AI comparison aligns completed weeks, retaining zero and breaking incomple
     ...(i === 21 ? [] : [{weekStart: "2026-12-07", stage: 2}]),
     {weekStart: "2026-11-30", stage: 2},
   ]}));
+  assert.equal(aiComparisonSeries(markets).length, 52);
+  assert.equal(aiComparisonSeries(markets)[0].week, "2025-12-22");
   assert.deepEqual(aiComparisonSeries(markets).slice(-3), [
     {week: "2026-11-30", us: 20, china: 20},
     {week: "2026-12-07", us: 20, china: null},

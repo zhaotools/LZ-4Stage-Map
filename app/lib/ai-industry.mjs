@@ -68,8 +68,9 @@ export function aiComparisonSeries(markets, archive = undefined) {
     return stages.every(stage => [1, 2, 3, 4].includes(stage))
       ? stages.filter(stage => stage === 2).length : null;
   }
-  return Array.from({ length: 26 }, (_, i) => {
-    const week = new Date(last - (25 - i) * 604800000).toISOString().slice(0, 10);
+  const length = 52;
+  return Array.from({ length }, (_, i) => {
+    const week = new Date(last - (length - 1 - i) * 604800000).toISOString().slice(0, 10);
     const china = archive && week < archive.effectiveWeek
       ? archive.counts[week] ?? null
       : count(chinaAiGroups, week);
