@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { Check, LogOut, Menu, X } from "lucide-react";
+import { Check, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { getMemberProfile, getMemberSession, getMemberSnapshot, isProfileActive, onMemberAuthChange, signInMember, signOutMember, type MemberProfile } from "../../app/lib/member-api";
 import { isSupabaseConfigured } from "../../app/lib/supabase";
 import { TurnstileWidget } from "../../app/components/turnstile-widget";
@@ -46,7 +46,25 @@ function initialView(): View {
   catch { return "global"; }
 }
 
+const desktopQuery = window.matchMedia("(min-width: 1200px) and (hover: hover) and (pointer: fine)");
+const collapseKey = "lz-mobile-nav-collapsed";
+
 function App() {
+  const [desktop, setDesktop] = useState(desktopQuery.matches);
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem(collapseKey) === "1"; }
+    catch { return false; }
+  });
+  useEffect(() => {
+    const update = () => setDesktop(desktopQuery.matches);
+    desktopQuery.addEventListener("change", update);
+    return () => desktopQuery.removeEventListener("change", update);
+  }, []);
+  function toggleSidebar() {
+    setCollapsed(!collapsed);
+    try { localStorage.setItem(collapseKey, collapsed ? "0" : "1"); } catch { /* Private browsing */ }
+  }
+
   const [view, setView] = useState(initialView);
   const [data, setData] = useState<{ profile: MemberProfile; assets: Asset[]; view: View }>();
   const [login, setLogin] = useState<string>();
@@ -132,30 +150,50 @@ function App() {
     <button onClick={() => { setFailed(false); reload(); }}>重新加载</button>
     <button onClick={() => { setFailed(false); setView("global"); reload(); }}>返回全球市场</button>
     <button onClick={() => setLogin("")}>重新登录</button></section></main>;
-  if (!data || data.view !== view) return <main className="gate" role="status">正在加载四季地图</main>;
-  return <main className="app">
-    <header><button aria-label="切换市场" onClick={() => menu.current?.showModal()}><Menu size={22}/>{markets.find(m => m.key === view)?.name}</button>
-      <span>{appName}</span></header>
-    <Board key={data.profile.user_id + view} view={view} assets={data.assets} />
-    <dialog ref={menu} aria-label="市场导航" onClick={e => { if (e.target === menu.current) menu.current.close(); }}>
-      <nav><header><strong>{appName}</strong><button aria-label="关闭菜单" onClick={() => menu.current?.close()}><X /></button></header>
-        <div className="market-list">
-          {sections.map(section => <section key={section.title} aria-label={section.title}>
-            <h2>{section.title}</h2>
-            {section.items.map(m => <button key={m.key} aria-current={m.key === view} onClick={() => {
-              menu.current?.close();
-              setView(m.key);
-            }}>
-              {m.name}{m.key === view && <Check size={16}/>}<small>{m.key === view ? data.assets.length : marketOrder[m.key].length}</small>
-            </button>)}
-          </section>)}
-        </div>
-        <footer>{data.profile.display_name}<button onClick={async () => {
-          menu.current?.close();
-          try { await signOutMember(); } catch { window.alert("退出失败，请检查网络后重试"); }
-        }}><LogOut size={16}/>退出登录</button></footer>
-      </nav>
-    </dialog>
+  if (!data || (!desktop && data.view !== view)) return <main className="gate" role="status">正在加载四季地图</main>;
+  const title = markets.find(m => m.key === view)?.name;
+  const navigation = (
+    <nav aria-label="市场导航">
+      <header><strong>{appName}</strong>
+        {desktop
+          ? <button aria-label="收起菜单" title="收起菜单" onClick={toggleSidebar}><PanelLeftClose size={19}/></button>
+          : <button aria-label="关闭菜单" onClick={() => menu.current?.close()}><X /></button>}
+      </header>
+      <div className="market-list">
+        {sections.map(section => <section key={section.title} aria-label={section.title}>
+          <h2>{section.title}</h2>
+          {section.items.map(m => <button key={m.key} aria-current={m.key === view} onClick={() => {
+            menu.current?.close();
+            setView(m.key);
+          }}>
+            {m.name}
+            {!desktop && <>{m.key === view && <Check size={16}/>}<small>{m.key === view ? data.assets.length : marketOrder[m.key].length}</small></>}
+          </button>)}
+        </section>)}
+      </div>
+      <footer><span>{data.profile.display_name}</span><button onClick={async () => {
+        menu.current?.close();
+        try { await signOutMember(); } catch { window.alert("退出失败，请检查网络后重试"); }
+      }}><LogOut size={16}/>退出登录</button></footer>
+    </nav>
+  );
+  return <main className={desktop ? "app desktop" : "app"}>
+    {desktop && !collapsed && navigation}
+    <header>
+      {desktop ? <>
+        {collapsed && <button aria-label="展开菜单" title="展开菜单" onClick={toggleSidebar}><PanelLeftOpen size={20}/></button>}
+        <strong>{title}</strong>
+      </> : <>
+        <button aria-label="切换市场" onClick={() => menu.current?.showModal()}><Menu size={22}/>{title}</button>
+        <span>{appName}</span>
+      </>}
+    </header>
+    {data.view === view
+      ? <Board key={data.profile.user_id + view} view={view} assets={data.assets} />
+      : <div className="loading-market" role="status">正在加载{title}</div>}
+    {!desktop && <dialog ref={menu} aria-label="市场导航" onClick={e => { if (e.target === menu.current) menu.current.close(); }}>
+      {navigation}
+    </dialog>}
   </main>;
 }
 createRoot(document.getElementById("root")!).render(<App/>);

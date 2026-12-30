@@ -171,3 +171,39 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
   .map[data-view=crossMarket]+.detail h1 { font-size: 7.6cqw }
   dd { text-wrap: balance }
 }
+
+/* Wide pointer-driven screens keep navigation beside the board. */
+.desktop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 48px minmax(0, 1fr);
+  color: white;
+}
+.desktop>header { grid-column: 2; justify-content: flex-start; gap: 10px; font-size: 18px }
+.desktop .board { grid-column: 2; color: #102447 }
+.loading-market { grid-column: 2; display: grid; place-items: center }
+.desktop nav {
+  grid-row: 1 / -1;
+  width: 160px;
+  padding: 0 8px;
+  background: #102447;
+  border-right: 1px solid #ffffff1a;
+}
+@media (min-width: 1440px) {
+  .desktop nav { width: 180px }
+}
+.desktop nav header { min-height: 48px; padding: 0 2px 0 12px; border: 0; font-size: 18px }
+.desktop header button { min-width: 32px; min-height: 34px; border-radius: 8px; color: #bfd1eb }
+.desktop .market-list section+section { border-color: #ffffff1a; margin-top: 10px }
+.desktop .market-list h2 { color: #9fb6d6; font-weight: 600; margin: 14px 12px 6px }
+.desktop .market-list button { font-size: 16px; padding: 0 12px; min-height: 44px; border-radius: 8px }
+.desktop :is(nav,header) button:hover { background: #ffffff12; color: white }
+.desktop .market-list [aria-current=true] { color: white; background: #699fff47 }
+.desktop footer { display: block; border-top: 1px solid #ffffff1a; color: #bfd1eb; padding: 12px 0; font-size: 14px }
+.desktop footer span { display: block; padding: 0 12px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.desktop footer button { justify-content: flex-start; padding: 0 12px; width: 100%; height: 36px; border-radius: 8px }
+@media (max-height: 730px) {
+  .desktop .market-list button { min-height: 38px }
+  .desktop .market-list h2 { margin-block: 8px 4px }
+  .desktop footer { padding-block: 6px }
+}
