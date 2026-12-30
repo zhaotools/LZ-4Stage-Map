@@ -60,17 +60,21 @@ test("member-selected assets use the server-validated TradingView identity", () 
 
 test("cross-market ratios use valid TradingView formula symbols", () => {
   const formulas = [
+    "NASDAQ:NDX/AMEX:GLD",
+    "SP:SPX/AMEX:SLV",
+    "SP:SPX/AMEX:GLD",
+    "AMEX:SLV/AMEX:GLD",
+    "AMEX:USO/AMEX:GLD",
+    "COMEX:HG1!/COMEX:GC1!",
+    "AMEX:GDX/AMEX:GLD",
+    "BINANCE:BTCUSDT/NASDAQ:NDX",
     "BINANCE:BTCUSDT/NASDAQ:SOXX",
-    "BINANCE:BTCUSDT/NASDAQ:QQQ",
-    "BINANCE:BTCUSDT/NASDAQ:SMH",
-    "NASDAQ:SOXX/AMEX:SPY",
-    "AMEX:RSP/AMEX:SPY",
-    "NASDAQ:SMH/NASDAQ:QQQ",
-    "NASDAQ:SMH/NASDAQ:SOXX",
-    "AMEX:ASHR/AMEX:SPY",
-    "AMEX:KTEC/NASDAQ:QQQ",
-    "BINANCE:BTCUSDT/AMEX:GLD",
-    "AMEX:GLD/AMEX:SPY",
+    "BINANCE:BTCUSDT/OANDA:XAUUSD",
+    "BINANCE:BTCUSDT/OANDA:XAGUSD",
+    "NASDAQ:SOXX/SP:SPX",
+    "AMEX:XLE/SP:SPX",
+    "AMEX:ASHR/SP:SPX",
+    "AMEX:KTEC/NASDAQ:NDX",
   ];
   for (const [index, formula] of formulas.entries()) {
     const ratio = { ...market(`RATIO-${index}`, "跨市场", "SYNTHETIC"), tradingviewSymbol: formula };

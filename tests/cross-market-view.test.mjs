@@ -21,6 +21,6 @@ test("cross-market view renders six groups and relative-strength details", () =>
 test("both clients share the rotation list", async () => {
   const layout = await readFile(new URL("../app/lib/market-layout.ts", import.meta.url), "utf8");
   const codes = JSON.parse(layout.match(/crossMarket: (\[[^\]]+\])/)[1]);
-  assert.deepEqual(codes, ["NDX-GLD", "SPX-SLV", "SPX-GLD", "SLV-GLD", "USO-GLD", "COPPER-GOLD", "GDX-GLD", "BTC-NDX", "BTC-SOXX", "BTC-XAU", "BTC-XAG", "BTC-GLD", "SOXX-SPX", "XLE-SPX", "ASHR-SPX", "KTEC-NDX"]);
+  assert.deepEqual(codes, ["NDX-GLD", "SPX-SLV", "SPX-GLD", "SLV-GLD", "USO-GLD", "COPPER-GOLD", "GDX-GLD", "BTC-NDX", "BTC-SOXX", "BTC-XAU", "BTC-XAG", "SOXX-SPX", "XLE-SPX", "ASHR-SPX", "KTEC-NDX"]);
   assert.doesNotMatch(pageSource, /crossMarket: \["BTC/);
 });

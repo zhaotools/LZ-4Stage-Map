@@ -35,7 +35,7 @@ export type Asset = {
 const ticker = (m: Asset) => displayMeta[m.code]?.shortCode ?? m.code.replace(/\.(SH|SZ|HK)$/, "");
 const color = (m: Asset) => m.cryptoFreshness === "unavailable" ? "#75839b" : STAGE_PRESENTATION[m.stage].color;
 const rows: Record<View, number[]> = {
-  aiIndustry: [3,3,5,5,4], aiChina: [5,3,5,4,3], crossMarket: [3,4,2,3,2,2],
+  aiIndustry: [3,3,5,5,4], aiChina: [5,3,5,4,3], crossMarket: [3,4,2,2,2,2],
   global: [4,4,3,4,2], usSelected: [5,3,3,5,4,2], chinaIndices: [4,4,4,4],
   hkSelected: [3,3,3,4,4], commodity: [3,3,4], crypto7: [4,4],
 };
