@@ -88,7 +88,7 @@ function applyLocalMyScanOrder(assets: MyScanAsset[], userId?: string) {
   }
 }
 type RadarScanMode = "s2" | "s4";
-type Region = "全球" | "美股" | "A股" | "港股" | "日韩股市" | "欧股" | "大宗·宏观" | "加密" | "加密与科技" | "美股内部结构" | "区域市场对比" | "宏观资产轮动";
+type Region = "全球" | "美股" | "A股" | "港股" | "日韩股市" | "欧股" | "大宗·宏观" | "加密" | "股市与贵金属" | "商品与资源" | "比特币与科技" | "比特币与贵金属" | "美股行业" | "区域市场对比";
 type MarketRegion = Exclude<Region, "全球">;
 
 type Market = {
@@ -192,7 +192,7 @@ const radarRuleIds: Record<RadarScanMode, TrendRadarRuleId[]> = {
 
 const regions: Region[] = ["全球", "美股", "A股", "港股", "日韩股市", "欧股", "大宗·宏观", "加密"];
 const marketRegions: MarketRegion[] = ["美股", "A股", "港股", "日韩股市", "欧股", "大宗·宏观", "加密"];
-const crossMarketRegions: MarketRegion[] = ["加密与科技", "美股内部结构", "区域市场对比", "宏观资产轮动"];
+const crossMarketRegions: MarketRegion[] = ["股市与贵金属", "商品与资源", "比特币与科技", "比特币与贵金属", "美股行业", "区域市场对比"];
 const aiMenu = [
   ["aiIndustry", "美股 AI 产业"],
   ["aiChina", "中国 AI 产业"],
@@ -226,7 +226,6 @@ const collectionOrder: Partial<Record<View, string[]>> = {
   ...marketOrder,
   aiChina: chinaAiGroups.flatMap(group => group.codes),
   aiIndustry: aiGroups.flatMap(group => group.codes),
-  crossMarket: ["BTC-SOXX", "BTC-QQQ", "SOXX-SPY", "RSP-SPY", "ASHR-SPY", "KTEC-QQQ", "BTC-GLD", "GLD-SPY"],
 };
 const usMapGroups = [
   { label: "市场", className: "map-us-market", codes: ["GSPC.INDEX", "NDQ", "RSP", "IWM", "VIX"] },
@@ -318,7 +317,7 @@ function MarketMapGroup({ group, className, items, stageFilter, compact, dense, 
           const faded = stageFilter !== "全部" && item.stage !== stageFilter;
           const observationStage = observationStageFor(item);
           const observationChanged = Boolean(observationStage && observationStage !== item.stage && (!item.cryptoFreshness || item.cryptoFreshness === "fresh"));
-          const ratioLayout = ["加密与科技", "美股内部结构", "区域市场对比", "宏观资产轮动"].includes(group);
+          const ratioLayout = noun === "比率";
           const multiCryptoLayout = group === "加密" && items.length > 1;
           const tileCols = ratioLayout ? (items.length === 3 && index === 2 ? 2 : 1) : dense ? 1 : multiCryptoLayout
             ? 3

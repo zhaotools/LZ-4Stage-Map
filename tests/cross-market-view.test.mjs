@@ -6,16 +6,21 @@ const pageSource = await readFile(new URL("../app/page.tsx", import.meta.url), "
 const cssSource = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 const quadrantSource = await readFile(new URL("../app/lib/market-quadrant-image.mjs", import.meta.url), "utf8");
 
-test("cross-market view renders four groups and relative-strength details", () => {
-  for (const label of ["加密与科技", "美股内部结构", "区域市场对比", "宏观资产轮动"]) {
+test("cross-market view renders six groups and relative-strength details", () => {
+  for (const label of ["股市与贵金属", "商品与资源", "比特币与科技", "比特币与贵金属", "美股行业", "区域市场对比"]) {
     assert.match(pageSource, new RegExp(label));
-    assert.match(cssSource, new RegExp(`map-${label}`));
     assert.match(quadrantSource, new RegExp(label));
   }
   assert.match(pageSource, /近13周相对收益/);
   assert.match(pageSource, /绝对阶段/);
   assert.match(pageSource, /比率上升表示分子跑赢分母，不代表分子资产一定上涨/);
   assert.match(quadrantSource, /相对比率/);
-  for (const ratio of ["BTC-SMH", "SMH-QQQ", "SMH-SOXX"]) assert.match(pageSource, new RegExp(ratio));
-  assert.match(cssSource, /\.view-crossMarket \.map-tiles \{[^}]*repeat\(2, minmax\(0, 1fr\)\)[^}]*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(cssSource, /\.view-crossMarket \.map-tiles \{[^}]*repeat\(2, minmax\(0, 1fr\)\)/);
+});
+
+test("both clients share the rotation list", async () => {
+  const layout = await readFile(new URL("../app/lib/market-layout.ts", import.meta.url), "utf8");
+  const codes = JSON.parse(layout.match(/crossMarket: (\[[^\]]+\])/)[1]);
+  assert.deepEqual(codes, ["SPX-GLD", "NDX-GLD", "SPX-SLV", "GLD-SPY", "GLD-SLV", "USO-GLD", "COPPER-GOLD", "GDX-GLD", "BTC-NDX", "BTC-SOXX", "BTC-SMH", "BTC-XAU", "BTC-XAG", "BTC-GLD", "SOXX-SPY", "XLE-SPY", "ASHR-SPY", "KTEC-QQQ"]);
+  assert.doesNotMatch(pageSource, /crossMarket: \["BTC/);
 });

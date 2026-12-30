@@ -45,7 +45,7 @@ nav header{color:inherit;padding:0 10px;border-bottom:1px solid #e8edf4}
 .market-list{overflow-y:auto;overscroll-behavior:contain;flex:1}
 .market-list h2{font-size:13px;color:#60738e;margin:14px 10px 5px}
 .market-list section+section{border-top:1px solid #e8edf4;margin-top:7px}
-.map[data-view=crossMarket] b{font-size:clamp(11px,min(15cqw,4.8cqh),20px)}
+.map[data-view=crossMarket] b{font-size:clamp(11px,min(14cqw,4.8cqh),20px)}
 @media(orientation:landscape) and (max-height:500px){
   dialog{width:min(96vw,620px)}
   .market-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -86,3 +86,6 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
 @container (max-width:65px){
   .map span{font-size:9px;word-spacing:-1px}
 }
+
+.map[data-view=crossMarket] b.long-pair{font-size:min(11.8cqw,4.8cqh,20px);letter-spacing:-.5px}
+.map[data-view=crossMarket]+* h1{font-size:clamp(19px,5.6vw,25px)}

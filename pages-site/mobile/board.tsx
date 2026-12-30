@@ -11,7 +11,6 @@ export const marketOrder = {
   crypto7: [...baseOrder.crypto7.slice(4), ...baseOrder.crypto7.slice(0, 4)],
   aiIndustry: aiGroups.flatMap(group => group.codes),
   aiChina: chinaAiGroups.flatMap(group => group.codes),
-  crossMarket: ["BTC-SOXX","BTC-QQQ","BTC-SMH","SOXX-SPY","RSP-SPY","SMH-QQQ","SMH-SOXX","ASHR-SPY","KTEC-QQQ","BTC-GLD","GLD-SPY"],
 };
 export type View = keyof typeof marketOrder;
 export const sections: { title: string; items: { key: View; name: string }[] }[] = [
@@ -36,7 +35,7 @@ export type Asset = {
 const ticker = (m: Asset) => displayMeta[m.code]?.shortCode ?? m.code.replace(/\.(SH|SZ|HK)$/, "");
 const color = (m: Asset) => m.cryptoFreshness === "unavailable" ? "#75839b" : STAGE_PRESENTATION[m.stage].color;
 const rows: Record<View, number[]> = {
-  aiIndustry: [3,3,5,5,4], aiChina: [5,3,5,4,3], crossMarket: [3,2,2,2,2],
+  aiIndustry: [3,3,5,5,4], aiChina: [5,3,5,4,3], crossMarket: [4,4,3,3,2,2],
   global: [4,4,3,4,2], usSelected: [5,3,3,5,4,2], chinaIndices: [4,4,4,4],
   hkSelected: [3,3,3,4,4], commodity: [3,3,4], crypto7: [4,4],
 };
@@ -93,7 +92,7 @@ export function Board({ view, assets }: { view: View; assets: Asset[] }) {
         return <div key={r}>{assets.slice(offset,offset+length).map((m,i) =>
           <button key={m.code} aria-pressed={index === offset+i} onClick={() => select(offset+i)}
             style={{background:color(m)}} aria-label={m.name + " " + (m.subStage ?? "")}>
-            <b>{ticker(m)}</b><span>{m.cryptoFreshness === "unavailable" ? "待确认" : m.subStage + " · " + m.weeks + "周"}</span>
+            <b className={m.code === "COPPER-GOLD" ? "long-pair" : undefined}>{ticker(m)}</b><span>{m.cryptoFreshness === "unavailable" ? "待确认" : m.subStage + " · " + m.weeks + "周"}</span>
           </button>
         )}</div>;
       })}
