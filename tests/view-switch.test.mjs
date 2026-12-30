@@ -416,7 +416,11 @@ test("phone map covers the six markets, both AI baskets and all relative pairs",
     const list = new RegExp(view + ": (\\[[^\\]]+\\])");
     const codes = baskets[view]?.flatMap(g => g.codes)
       ?? JSON.parse(layoutSource.match(list)[1]);
-    if (view === "crossMarket") assert.deepEqual(codes, pairs);
+    if (view === "crossMarket") {
+      assert.deepEqual(codes, pairs);
+      assert.match(board, /ratioRows\(assets\)/);
+      continue;
+    }
     if (baskets[view]) assert.equal(codes.length, 20);
     const rows = JSON.parse(board.slice(board.indexOf("const rows:")).match(list)[1]);
     assert.equal(new Set(codes).size, codes.length);

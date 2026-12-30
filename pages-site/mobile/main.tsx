@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from "../../app/lib/supabase";
 import { TurnstileWidget } from "../../app/components/turnstile-widget";
 import { startWeeklyRefresh, validateSnapshot } from "../../app/lib/weekly-refresh.mjs";
 import { Board, markets, marketOrder, sections, type Asset, type View } from "./board";
+import { ratioAssets } from "./ratios.mjs";
 import "./mobile.css";
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
@@ -78,9 +79,14 @@ function App() {
           lock("会员资格未生效或已过期"); return false;
         }
         validateSnapshot(snapshot, "markets");
-        const byCode = new Map(snapshot.markets.map(m => [m.code, m]));
-        const assets = marketOrder[view].map(code => byCode.get(code)).filter((m): m is Asset => !!m);
-        if (!assets.length || assets.length !== marketOrder[view].length) throw Error("Incomplete map");
+        let assets: Asset[];
+        if (view === "crossMarket") {
+          assets = ratioAssets(snapshot);
+        } else {
+          const byCode = new Map(snapshot.markets.map(m => [m.code, m]));
+          assets = marketOrder[view].map(code => byCode.get(code)).filter((m): m is Asset => !!m);
+          if (!assets.length || assets.length !== marketOrder[view].length) throw Error("Incomplete map");
+        }
         clearTimeout(expiry);
         if (profile.role !== "admin" && profile.expires_at) {
           expiry = window.setTimeout(() => {
@@ -121,7 +127,7 @@ function App() {
   }, [view, version]);
 
   if (login !== undefined) return <Login message={login} reload={() => { setLogin(undefined); reload(); }} />;
-  if (failed) return <main className="gate"><section>暂时无法加载行情，请检查网络
+  if (failed) return <main className="gate"><section>{view === "crossMarket" ? "跨市场数据暂时无法加载，请重试" : "暂时无法加载行情，请检查网络"}
     <button onClick={() => { setFailed(false); reload(); }}>重新加载</button>
     <button onClick={() => { setFailed(false); setView("global"); reload(); }}>返回全球市场</button>
     <button onClick={() => setLogin("")}>重新登录</button></section></main>;
@@ -139,7 +145,7 @@ function App() {
               menu.current?.close();
               setView(m.key);
             }}>
-              {m.name}{m.key === view && <Check size={16}/>}<small>{marketOrder[m.key].length}</small>
+              {m.name}{m.key === view && <Check size={16}/>}<small>{m.key === view ? data.assets.length : marketOrder[m.key].length}</small>
             </button>)}
           </section>)}
         </div>

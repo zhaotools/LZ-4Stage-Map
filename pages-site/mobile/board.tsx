@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ratioRows } from "./ratios.mjs";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { displayMeta, marketOrder as baseOrder } from "../../app/lib/market-layout";
 import { STAGE_PRESENTATION } from "../../app/lib/stage-presentation.mjs";
@@ -28,14 +29,14 @@ export const sections: { title: string; items: { key: View; name: string }[] }[]
 ];
 export const markets = sections.flatMap(section => section.items);
 export type Asset = {
-  code: string; name: string; stage: keyof typeof STAGE_PRESENTATION; subStage: string;
+  code: string; shortCode?: string; name: string; stage: keyof typeof STAGE_PRESENTATION; subStage: string;
   stageDetail: string; weeks: number; region: string; stageAsOf: string;
   observation: string; observationStage: string; momentum: number; cryptoFreshness?: string;
 };
-const ticker = (m: Asset) => displayMeta[m.code]?.shortCode ?? m.code.replace(/\.(SH|SZ|HK)$/, "");
+const ticker = (m: Asset) => displayMeta[m.code]?.shortCode ?? (m.code.includes("-") ? m.shortCode : undefined) ?? m.code.replace(/\.(SH|SZ|HK)$/, "");
 const color = (m: Asset) => m.cryptoFreshness === "unavailable" ? "#75839b" : STAGE_PRESENTATION[m.stage].color;
-const rows: Record<View, number[]> = {
-  aiIndustry: [3,3,5,5,4], aiChina: [5,3,5,4,3], crossMarket: [3,4,2,2,2,2],
+const rows: Record<Exclude<View, "crossMarket">, number[]> = {
+  aiIndustry: [3,3,5,5,4], aiChina: [5,3,5,4,3],
   global: [4,4,3,4,2], usSelected: [5,3,3,5,4,2], chinaIndices: [4,4,4,4],
   hkSelected: [3,3,3,4,4], commodity: [3,3,4], crypto7: [4,4],
 };
@@ -64,13 +65,16 @@ function Details({ asset: m }: { asset: Asset }) {
 
 export function Board({ view, assets }: { view: View; assets: Asset[] }) {
   const storage = "lz-mobile-asset-" + view;
-  const [index, select] = useState(() => {
-    try { const code = localStorage.getItem(storage); return Math.max(0, assets.findIndex(m => m.code === code)); }
-    catch { return 0; }
+  const layout = view === "crossMarket" ? ratioRows(assets) : rows[view];
+  const [selectedCode, setSelectedCode] = useState(() => {
+    try { return localStorage.getItem(storage); }
+    catch { return null; }
   });
+  const index = Math.max(0, assets.findIndex(m => m.code === selectedCode));
+  const select = (i: number) => setSelectedCode(assets[i].code);
   const start = useRef<{x:number; y:number} | null>(null);
   const swipe = useRef(false);
-  const move = (step: number) => select(i => (i + step + assets.length) % assets.length);
+  const move = (step: number) => select((index + step + assets.length) % assets.length);
   useEffect(() => {
     try { localStorage.setItem(storage, assets[index].code); } catch { /* No storage */ }
   }, [index, assets, storage]);
@@ -87,8 +91,8 @@ export function Board({ view, assets }: { view: View; assets: Asset[] }) {
     }
   }} onClickCapture={e => { if (swipe.current && e.detail) { e.stopPropagation(); swipe.current = false; } }}>
     <section aria-label="趋势地图" className="map" data-view={view}>
-      {rows[view].map((length, r) => {
-        const offset = rows[view].slice(0,r).reduce((sum,n) => sum+n,0);
+      {layout.map((length, r) => {
+        const offset = layout.slice(0,r).reduce((sum,n) => sum+n,0);
         return <div key={r}>{assets.slice(offset,offset+length).map((m,i) =>
           <button key={m.code} aria-pressed={index === offset+i} onClick={() => select(offset+i)}
             style={{background:color(m)}} aria-label={m.name + " " + (m.subStage ?? "")}>
