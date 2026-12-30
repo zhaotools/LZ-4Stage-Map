@@ -10,6 +10,7 @@ import { ratioAssets } from "./ratios.mjs";
 import "./mobile.css";
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
+const appName = "全球市场四季地图";
 const logo = import.meta.env.BASE_URL + "mobile/stages-v5-192.png";
 function Login({ message, reload }: { message: string; reload: () => void }) {
   const [token, setToken] = useState<string | null>(null);
@@ -30,8 +31,8 @@ function Login({ message, reload }: { message: string; reload: () => void }) {
     }
   }
   return <main className="gate"><form onSubmit={submit}>
-    <img src={logo} width="54" height="54" alt="阶段地图" />
-    <h1>全球市场趋势地图</h1>
+    <img src={logo} width="54" height="54" alt={appName} />
+    <h1>{appName}</h1>
     <label>会员邮箱<input name="email" type="email" autoComplete="username" required /></label>
     <label>密码<input name="password" type="password" autoComplete="current-password" required /></label>
     {siteKey && <TurnstileWidget siteKey={siteKey} resetKey={reset} onToken={setToken} />}
@@ -131,13 +132,13 @@ function App() {
     <button onClick={() => { setFailed(false); reload(); }}>重新加载</button>
     <button onClick={() => { setFailed(false); setView("global"); reload(); }}>返回全球市场</button>
     <button onClick={() => setLogin("")}>重新登录</button></section></main>;
-  if (!data || data.view !== view) return <main className="gate" role="status">正在加载趋势地图…</main>;
+  if (!data || data.view !== view) return <main className="gate" role="status">正在加载四季地图</main>;
   return <main className="app">
     <header><button aria-label="切换市场" onClick={() => menu.current?.showModal()}><Menu size={22}/>{markets.find(m => m.key === view)?.name}</button>
-      <span>LZ–4Stage</span></header>
+      <span>{appName}</span></header>
     <Board key={data.profile.user_id + view} view={view} assets={data.assets} />
     <dialog ref={menu} aria-label="市场导航" onClick={e => { if (e.target === menu.current) menu.current.close(); }}>
-      <nav><header><strong>LZ–4Stage</strong><button aria-label="关闭菜单" onClick={() => menu.current?.close()}><X /></button></header>
+      <nav><header><strong>{appName}</strong><button aria-label="关闭菜单" onClick={() => menu.current?.close()}><X /></button></header>
         <div className="market-list">
           {sections.map(section => <section key={section.title} aria-label={section.title}>
             <h2>{section.title}</h2>
