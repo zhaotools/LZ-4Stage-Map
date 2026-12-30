@@ -1109,7 +1109,8 @@ export default function Home() {
     const order = collectionOrder[view];
     if (!order) return selected;
     const positions = new Map(order.map((code, index) => [code, index]));
-    return [...selected].sort((a, b) => (positions.get(a.code) ?? Number.MAX_SAFE_INTEGER) - (positions.get(b.code) ?? Number.MAX_SAFE_INTEGER));
+    const visible = view === "crossMarket" ? selected.filter(item => positions.has(item.code)) : [...selected];
+    return visible.sort((a, b) => (positions.get(a.code) ?? Number.MAX_SAFE_INTEGER) - (positions.get(b.code) ?? Number.MAX_SAFE_INTEGER));
   }, [globalSnapshot, memberSnapshots, view]);
   const radarMarkets = useMemo<RadarMarket[]>(() => (radarSnapshot?.matches ?? []).map((item) => ({
     ...hydrateMarkets([item as DashboardMarket])[0],
