@@ -26,7 +26,7 @@ h1{font-size:clamp(21px,8cqh,32px);letter-spacing:-.5px}
 .identity>span{color:#4a6181;padding:5px 10px;background:#edf2fa;border-radius:20px;font-size:12px;white-space:nowrap}
 .summary{border-radius:10px;padding:clamp(6px,2.6cqh,12px) 12px;gap:8px;font-size:14px;font-weight:600}
 .summary strong{font-size:clamp(18px,6cqh,25px)}
-.summary span{margin-left:auto;font-size:12px;font-weight:500}
+.summary>span{margin-left:auto;font-size:12px;font-weight:500}
 .summary b{font-size:18px}
 dl div{min-height:clamp(27px,11cqh,50px);font-size:clamp(12px,4.1cqh,15px);gap:5px}
 dl div+div{border-top:1px solid #e8edf4}
@@ -89,3 +89,85 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
 
 .map[data-view=crossMarket] b.long-pair{font-size:min(11.8cqw,4.8cqh,20px);letter-spacing:-.5px}
 .map[data-view=crossMarket]+* h1{font-size:clamp(19px,5.6vw,25px)}
+
+/* The installed app and the browser use the same detail panel. */
+@media (min-width: 700px) and (min-height: 540px) {
+  .detail {
+    padding-inline: clamp(20px, 2.3vw, 48px);
+    --body-size: clamp(16px, min(4.6cqw, 3.2cqh), 26px);
+  }
+  .info {
+    justify-content: center;
+    gap: clamp(14px, 4cqh, 44px);
+    padding-block: clamp(12px, 3cqh, 36px);
+  }
+  .identity { gap: 12px }
+  .identity h1 { font-size: clamp(32px, min(11cqw, 8cqh), 72px); line-height: 1.1 }
+  .map[data-view=crossMarket]+.detail h1 { font-size: clamp(22px, 7.2cqw, 48px); overflow-wrap: anywhere }
+  .identity p { font-size: var(--body-size); margin-top: .35em; overflow-wrap: anywhere }
+  .identity>span { font-size: clamp(14px, 3.6cqw, 21px); padding: .4em .85em; font-weight: 600 }
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+    gap: 5px 0;
+    border-radius: 16px;
+    padding: clamp(12px, 3cqh, 32px) 8px;
+    font-size: var(--body-size);
+    line-height: 1.2;
+    text-align: center;
+  }
+  .summary strong, .summary b { font-size: clamp(30px, min(10cqw, 7.5cqh), 66px); line-height: 1.1 }
+  .summary strong { grid-area: 1 / 1 }
+  .summary>span {
+    grid-area: 1 / 2 / 3;
+    display: flex;
+    flex-direction: column-reverse;
+    align-self: stretch;
+    justify-content: center;
+    gap: 5px;
+    margin: 0;
+    width: 100%;
+    border-left: 1px solid #10244724;
+    font: inherit;
+  }
+  .duration { white-space: nowrap }
+  dl div { min-height: clamp(54px, 10.5cqh, 104px); font-size: var(--body-size); gap: 10px }
+  dt { white-space: nowrap }
+  .info small { font-size: clamp(14px, 3.45cqw, 20px) }
+  .pager { font-size: clamp(16px, 4cqw, 22px); padding-block: 6px clamp(14px, 3cqh, 32px) }
+  .pager button { width: clamp(56px, 14cqw, 88px); height: clamp(44px, 7cqh, 64px) }
+  .pager svg { width: 1.6em; height: 1.6em }
+  .track { height: 5px; margin-top: 9px }
+}
+
+/* Wide, shallow panels below the map on portrait tablets. */
+@media (orientation: portrait) and (min-width: 700px) {
+  .detail { padding-inline: 4vw; --body-size: clamp(16px, 2.25vw, 24px) }
+  .info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48%;
+    align-content: center;
+    align-items: center;
+    gap: clamp(12px, 4cqh, 28px) 4%;
+  }
+  .identity { flex-wrap: wrap; gap: 6px }
+  .identity h1 { font-size: 5vw }
+  .map[data-view=crossMarket]+.detail h1 { font-size: 4vw }
+  .identity>span, .info small { font-size: clamp(14px, 1.9vw, 19px) }
+  .summary strong, .summary b { font-size: 4.6vw }
+  dl, .info small { grid-column: 1 / -1 }
+  dl { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; padding-top: 2.8cqh; border-top: 1px solid #e8edf4 }
+  dl div { flex-direction: column; align-items: flex-start; justify-content: flex-start; min-height: 0; gap: 8px }
+  dl div+div { border-top: 0; border-left: 1px solid #e8edf4; padding-left: 2.5vw }
+  dd { text-align: left; text-wrap: balance }
+  .pager { font-size: var(--body-size) }
+  .pager button { width: 8vw }
+}
+
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 540px) and (max-width: 900px) {
+  .identity { gap: 6px }
+  .identity>span { font-size: 13px; padding-inline: .55em }
+  .map[data-view=crossMarket]+.detail h1 { font-size: 7.6cqw }
+  dd { text-wrap: balance }
+}

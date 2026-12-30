@@ -50,7 +50,7 @@ function Details({ asset: m }: { asset: Asset }) {
     {m.cryptoFreshness === "unavailable" ? <p>等待完整周线，暂时无法确认阶段。</p> : <>
       <div className="summary" style={{ background: STAGE_PRESENTATION[m.stage].background }}>
         <strong style={{ color:color(m) }}>{m.subStage}</strong>{m.stageDetail}
-        <span>主阶段 <b>{m.weeks}</b> 周</span>
+        <span>主阶段 <span className="duration"><b>{m.weeks}</b> 周</span></span>
       </div>
       <dl>
         <div><dt>阶段起始</dt><dd>{stageConfirmationTimeFor(m)}</dd></div>
