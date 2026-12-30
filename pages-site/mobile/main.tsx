@@ -10,7 +10,7 @@ import { ratioAssets } from "./ratios.mjs";
 import "./mobile.css";
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
-const appName = "全球市场四季地图";
+const appName = "四季地图";
 const logo = import.meta.env.BASE_URL + "mobile/stages-v5-192.png";
 function Login({ message, reload }: { message: string; reload: () => void }) {
   const [token, setToken] = useState<string | null>(null);
