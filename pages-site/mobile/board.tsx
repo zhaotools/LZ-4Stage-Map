@@ -33,7 +33,19 @@ export type Asset = {
   stageDetail: string; weeks: number; region: string; stageAsOf: string;
   observation: string; observationStage: string; momentum: number; cryptoFreshness?: string;
 };
-const ticker = (m: Asset) => displayMeta[m.code]?.shortCode ?? (m.code.includes("-") ? m.shortCode : undefined) ?? m.code.replace(/\.(SH|SZ|HK)$/, "");
+const namedCodes = new Set<string>([...marketOrder.chinaIndices, ...marketOrder.hkSelected, ...marketOrder.aiChina]);
+function ticker(m: Asset) {
+  if (m.code.endsWith(".HK")) return m.code.slice(0, -3).padStart(4, "0");
+  if (namedCodes.has(m.code)) return m.code.replace(/^SZ(?=\d)|\.(SH|SZ|CSI)$/, "");
+  return displayMeta[m.code]?.shortCode ?? (m.code.includes("-") ? m.shortCode : undefined) ?? m.code;
+}
+
+function tileName(m: Asset) {
+  if (!namedCodes.has(m.code)) return;
+  // Industry indices use a Chinese alias in the original map's code field.
+  const alias = displayMeta[m.code]?.shortCode;
+  return alias && /[一-鿿]/.test(alias) ? alias : m.name;
+}
 const color = (m: Asset) => m.cryptoFreshness === "unavailable" ? "#75839b" : STAGE_PRESENTATION[m.stage].color;
 const rows: Record<Exclude<View, "crossMarket">, number[]> = {
   aiIndustry: [3,3,5,5,4], aiChina: [5,3,5,4,3],
@@ -93,12 +105,17 @@ export function Board({ view, assets }: { view: View; assets: Asset[] }) {
     <section aria-label="趋势地图" className="map" data-view={view}>
       {layout.map((length, r) => {
         const offset = layout.slice(0,r).reduce((sum,n) => sum+n,0);
-        return <div key={r}>{assets.slice(offset,offset+length).map((m,i) =>
-          <button key={m.code} aria-pressed={index === offset+i} onClick={() => select(offset+i)}
-            style={{background:color(m)}} aria-label={m.name + " " + (m.subStage ?? "")}>
-            <b className={m.code === "COPPER-GOLD" ? "long-pair" : undefined}>{ticker(m)}</b><span>{m.cryptoFreshness === "unavailable" ? "待确认" : m.subStage + " · " + m.weeks + "周"}</span>
-          </button>
-        )}</div>;
+        return <div key={r}>{assets.slice(offset,offset+length).map((m,i) => {
+          const name = tileName(m);
+          const code = ticker(m);
+          return <button key={m.code} aria-pressed={index === offset+i} onClick={() => select(offset+i)}
+            className={name ? "named-asset" : undefined}
+            style={{background:color(m)}} aria-label={`${name ? code + " " : ""}${m.name} ${m.subStage ?? ""}`}>
+            <b className={m.code === "COPPER-GOLD" ? "long-pair" : undefined}>{code}</b>
+            {name && <small>{name}</small>}
+            <span>{m.cryptoFreshness === "unavailable" ? "待确认" : m.subStage + " · " + m.weeks + "周"}</span>
+          </button>;
+        })}</div>;
       })}
     </section>
     <section className="detail" aria-label="阶段详情">

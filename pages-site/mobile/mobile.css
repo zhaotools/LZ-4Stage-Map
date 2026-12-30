@@ -207,3 +207,10 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
   .desktop .market-list h2 { margin-block: 8px 4px }
   .desktop footer { padding-block: 6px }
 }
+
+/* Fit code, name and stage to the individual A-share or Hong Kong tile. */
+.map button.named-asset { container-type: size; line-height: 1.1; gap: min(0.7cqh, 5px); white-space: nowrap }
+.map .named-asset b { font-size: min(20cqw, 25cqh, 20px) }
+.map .named-asset small { font-size: min(14cqw, 19cqh, 15px); font-weight: 500 }
+.map .named-asset span { font-size: min(13.5cqw, 19cqh, 14px) }
+.map[data-view=aiChina] .named-asset small { font-size: min(17cqw, 19cqh, 15px) }
