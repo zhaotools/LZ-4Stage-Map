@@ -5,8 +5,7 @@ import { getMemberProfile, getMemberSession, getMemberSnapshot, isProfileActive,
 import { isSupabaseConfigured } from "../../app/lib/supabase";
 import { TurnstileWidget } from "../../app/components/turnstile-widget";
 import { startWeeklyRefresh, validateSnapshot } from "../../app/lib/weekly-refresh.mjs";
-import { marketOrder } from "../../app/lib/market-layout";
-import { Board, markets, type Asset, type View } from "./board";
+import { Board, markets, marketOrder, sections, type Asset, type View } from "./board";
 import "./mobile.css";
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
@@ -132,9 +131,18 @@ function App() {
       <span>LZ–4Stage</span></header>
     <Board key={data.profile.user_id + view} view={view} assets={data.assets} />
     <dialog ref={menu} aria-label="市场导航" onClick={e => { if (e.target === menu.current) menu.current.close(); }}>
-      <nav><header><strong>市场地图</strong><button aria-label="关闭菜单" onClick={() => menu.current?.close()}><X /></button></header>
-        {markets.map(m => <button key={m.key} aria-current={m.key === view} onClick={() => { menu.current?.close(); setView(m.key); }}>
-          {m.name}{m.key === view && <Check size={16}/>}<small>{marketOrder[m.key].length}</small></button>)}
+      <nav><header><strong>LZ–4Stage</strong><button aria-label="关闭菜单" onClick={() => menu.current?.close()}><X /></button></header>
+        <div className="market-list">
+          {sections.map(section => <section key={section.title} aria-label={section.title}>
+            <h2>{section.title}</h2>
+            {section.items.map(m => <button key={m.key} aria-current={m.key === view} onClick={() => {
+              menu.current?.close();
+              setView(m.key);
+            }}>
+              {m.name}{m.key === view && <Check size={16}/>}<small>{marketOrder[m.key].length}</small>
+            </button>)}
+          </section>)}
+        </div>
         <footer>{data.profile.display_name}<button onClick={async () => {
           menu.current?.close();
           try { await signOutMember(); } catch { window.alert("退出失败，请检查网络后重试"); }

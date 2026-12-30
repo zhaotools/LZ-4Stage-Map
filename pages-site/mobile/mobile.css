@@ -41,9 +41,21 @@ dd{font-weight:600;text-align:right}
 dialog{margin:0;border:0;padding:0;height:100dvh;max-height:none;width:min(82vw,330px);color:inherit}
 dialog::backdrop{background:#05142e99}
 nav{height:100%;display:flex;flex-direction:column;overflow:auto;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
-nav header{color:inherit;padding:12px}
-nav>button{justify-content:flex-start;padding:15px;border-radius:12px;font-weight:600}
-nav>button small{margin-left:auto}
+nav header{color:inherit;padding:0 10px;border-bottom:1px solid #e8edf4}
+.market-list{overflow-y:auto;overscroll-behavior:contain;flex:1}
+.market-list h2{font-size:13px;color:#60738e;margin:14px 10px 5px}
+.market-list section+section{border-top:1px solid #e8edf4;margin-top:7px}
+.map[data-view=crossMarket] b{font-size:clamp(11px,min(15cqw,4.8cqh),20px)}
+@media(orientation:landscape) and (max-height:500px){
+  dialog{width:min(96vw,620px)}
+  .market-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .market-list section:first-child{grid-row:span 2}
+  .market-list section:nth-child(2){border:0;margin:0}
+  .market-list h2{margin-top:6px}
+  nav footer{padding-block:8px}
+}
+.market-list button{width:100%;justify-content:flex-start;padding:11px 14px;border-radius:12px;font-weight:600}
+.market-list button small{margin-left:auto}
 nav [aria-current=true]{background:#eaf2ff;color:#245cd4}
 footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
 .gate{display:grid;place-items:safe center;overflow:auto;color:white}

@@ -1,23 +1,42 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { displayMeta, marketOrder } from "../../app/lib/market-layout";
+import { displayMeta, marketOrder as baseOrder } from "../../app/lib/market-layout";
 import { STAGE_PRESENTATION } from "../../app/lib/stage-presentation.mjs";
 import { stageConfirmationTimeFor, confirmationDateFor } from "../../app/lib/confirmation-time.mjs";
 
+import { aiGroups, chinaAiGroups } from "../../app/lib/ai-industry.mjs";
+
+export const marketOrder = {
+  ...baseOrder,
+  crypto7: [...baseOrder.crypto7.slice(4), ...baseOrder.crypto7.slice(0, 4)],
+  aiIndustry: aiGroups.flatMap(group => group.codes),
+  aiChina: chinaAiGroups.flatMap(group => group.codes),
+  crossMarket: ["BTC-SOXX","BTC-QQQ","BTC-SMH","SOXX-SPY","RSP-SPY","SMH-QQQ","SMH-SOXX","ASHR-SPY","KTEC-QQQ","BTC-GLD","GLD-SPY"],
+};
 export type View = keyof typeof marketOrder;
-export const markets: { key: View; name: string }[] = [
-  {key:"global", name:"全球市场"}, {key:"usSelected", name:"美股市场"},
-  {key:"chinaIndices", name:"A股市场"}, {key:"hkSelected", name:"港股市场"},
-  {key:"commodity", name:"商品市场"}, {key:"crypto7", name:"加密市场"},
+export const sections: { title: string; items: { key: View; name: string }[] }[] = [
+  { title: "市场地图", items: [
+    {key:"global", name:"全球市场"}, {key:"usSelected", name:"美股市场"},
+    {key:"chinaIndices", name:"A股市场"}, {key:"hkSelected", name:"港股市场"},
+    {key:"commodity", name:"商品市场"}, {key:"crypto7", name:"加密市场"},
+  ] },
+  { title: "AI 产业地图", items: [
+    {key:"aiIndustry", name:"美股 AI 产业"}, {key:"aiChina", name:"中国 AI 产业"},
+  ] },
+  { title: "跨市场地图", items: [
+    {key:"crossMarket", name:"相对趋势"},
+  ] },
 ];
+export const markets = sections.flatMap(section => section.items);
 export type Asset = {
   code: string; name: string; stage: keyof typeof STAGE_PRESENTATION; subStage: string;
   stageDetail: string; weeks: number; region: string; stageAsOf: string;
   observation: string; observationStage: string; momentum: number; cryptoFreshness?: string;
 };
-const ticker = (m: Asset) => displayMeta[m.code]?.shortCode ?? m.code;
+const ticker = (m: Asset) => displayMeta[m.code]?.shortCode ?? m.code.replace(/\.(SH|SZ|HK)$/, "");
 const color = (m: Asset) => m.cryptoFreshness === "unavailable" ? "#75839b" : STAGE_PRESENTATION[m.stage].color;
 const rows: Record<View, number[]> = {
+  aiIndustry: [3,3,5,5,4], aiChina: [5,3,5,4,3], crossMarket: [3,2,2,2,2],
   global: [4,4,3,4,2], usSelected: [5,3,3,5,4,2], chinaIndices: [4,4,4,4],
   hkSelected: [3,3,3,4,4], commodity: [3,3,4], crypto7: [4,4],
 };
@@ -68,7 +87,7 @@ export function Board({ view, assets }: { view: View; assets: Asset[] }) {
       move(dx < 0 ? 1 : -1);
     }
   }} onClickCapture={e => { if (swipe.current && e.detail) { e.stopPropagation(); swipe.current = false; } }}>
-    <section aria-label="趋势地图" className="map">
+    <section aria-label="趋势地图" className="map" data-view={view}>
       {rows[view].map((length, r) => {
         const offset = rows[view].slice(0,r).reduce((sum,n) => sum+n,0);
         return <div key={r}>{assets.slice(offset,offset+length).map((m,i) =>
