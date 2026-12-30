@@ -77,7 +77,7 @@ test("cross-market quadrant labels use ratio names and fit their frames", () => 
     ["ASHR-SPX", "ASHR/SPX", "沪深300 / 标普500", "S4", "S4", 15, "区域市场对比"],
     ["KTEC-NDX", "KTEC/NDX", "恒生科技 / 纳斯达克100", "S4", "S4B", 60, "区域市场对比"],
     ["BTC-GLD", "BTC/GLD", "比特币 / 黄金", "S2", "S2", 9, "比特币与贵金属"],
-    ["GLD-SPX", "GLD/SPX", "黄金 / 标普500", "S4", "S4", 24, "股市与贵金属"],
+    ["SPX-GLD", "SPX/GLD", "标普500 / 黄金ETF", "S4", "S4", 24, "股市与贵金属"],
   ].map(([code, shortCode, name, stage, subStage, weeks, region]) => ({ code, shortCode, name, stage, subStage, weeks, region, stageAsOf: "2026-10-30" }));
   const model = buildMarketQuadrantModel(ratios, "crossMarket", "跨市场相对趋势", "阶段数据截至：2026-10-30");
   const plot = { x: 154, y: 50, width: 1376, height: 760, bandHeight: 190 };

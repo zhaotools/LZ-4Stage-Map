@@ -70,8 +70,8 @@ export const displayMeta: Record<string, { shortCode: string; cols: number; rows
   MSTR: { shortCode: "MSTR", cols: 3, rows: 2 },
   "NDX-GLD": { shortCode: "NDX/GLD", cols: 1, rows: 1 },
   "SPX-SLV": { shortCode: "SPX/SLV", cols: 1, rows: 1 },
-  "GLD-SPX": { shortCode: "GLD/SPX", cols: 1, rows: 1 },
-  "GLD-SLV": { shortCode: "GLD/SLV", cols: 1, rows: 1 },
+  "SPX-GLD": { shortCode: "SPX/GLD", cols: 1, rows: 1 },
+  "SLV-GLD": { shortCode: "SLV/GLD", cols: 1, rows: 1 },
   "USO-GLD": { shortCode: "USO/GLD", cols: 1, rows: 1 },
   "COPPER-GOLD": { shortCode: "COPPER/GOLD", cols: 1, rows: 1 },
   "GDX-GLD": { shortCode: "GDX/GLD", cols: 1, rows: 1 },
@@ -87,7 +87,7 @@ export const displayMeta: Record<string, { shortCode: string; cols: number; rows
 };
 
 export const marketOrder = {
-  crossMarket: ["NDX-GLD", "SPX-SLV", "GLD-SPX", "GLD-SLV", "USO-GLD", "COPPER-GOLD", "GDX-GLD", "BTC-NDX", "BTC-SOXX", "BTC-XAU", "BTC-XAG", "BTC-GLD", "SOXX-SPX", "XLE-SPX", "ASHR-SPX", "KTEC-NDX"],
+  crossMarket: ["NDX-GLD", "SPX-SLV", "SPX-GLD", "SLV-GLD", "USO-GLD", "COPPER-GOLD", "GDX-GLD", "BTC-NDX", "BTC-SOXX", "BTC-XAU", "BTC-XAG", "BTC-GLD", "SOXX-SPX", "XLE-SPX", "ASHR-SPX", "KTEC-NDX"],
   global: ["GSPC.INDEX", "NDQ", "SOXX", "VIX", "000300.SH", "SZ399006", "HSI", "HSTECH", "N225", "KOSPI", "STOXX50E", "DXY", "US10Y", "XAU", "CL", "BTC-USD", "ETH-USD"],
   crypto7: ["HOOD", "CRCL", "COIN", "MSTR", "BTC-USD", "ETH-USD", "SOL-USD", "HYPE-USD"],
   commodity: ["DJP", "XAU", "XAG", "HG", "ALI", "CL", "NG", "ZC", "ZW", "ZS"],
