@@ -79,7 +79,7 @@ test("cross-market quadrant labels use ratio names and fit their frames", () => 
     ["BTC-XAU", "BTC/XAU", "比特币 / 现货黄金", "S2", "S2", 9, "比特币与贵金属"],
     ["SPX-GLD", "SPX/GLD", "标普500 / 黄金ETF", "S4", "S4", 24, "股市与贵金属"],
   ].map(([code, shortCode, name, stage, subStage, weeks, region]) => ({ code, shortCode, name, stage, subStage, weeks, region, stageAsOf: "2026-10-30" }));
-  const model = buildMarketQuadrantModel(ratios, "crossMarket", "跨市场相对趋势", "阶段数据截至：2026-10-30");
+  const model = buildMarketQuadrantModel(ratios, "crossMarket", "资产轮动", "阶段数据截至：2026-10-30");
   const plot = { x: 154, y: 50, width: 1376, height: 760, bandHeight: 190 };
   const measureText = (label) => ({ width: Array.from(label).reduce((width, character) => width + (/^[\x20-\x7E]$/u.test(character) ? 11.5 : 18), 0) });
   const laidOut = layoutMarketQuadrantLabels(model.points.map((point) => ({

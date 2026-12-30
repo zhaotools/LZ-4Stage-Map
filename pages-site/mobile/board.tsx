@@ -24,7 +24,7 @@ export const sections: { title: string; items: { key: View; name: string }[] }[]
     {key:"aiIndustry", name:"美股 AI 产业"}, {key:"aiChina", name:"中国 AI 产业"},
   ] },
   { title: "跨市场地图", items: [
-    {key:"crossMarket", name:"相对趋势"},
+    {key:"crossMarket", name:"资产轮动"},
   ] },
 ];
 export const markets = sections.flatMap(section => section.items);

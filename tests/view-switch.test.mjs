@@ -23,7 +23,7 @@ test("introduction diagram uses the agreed four-stage names without a fixed rout
   assert.doesNotMatch(frameworkSource, /marker-end|→|↗|↘/);
 });
 
-test("sidebar switches between market maps and cross-market relative trend", () => {
+test("sidebar switches between market maps and asset rotation", () => {
   assert.match(pageSource, /id="market-map-navigation-title">市场地图<\/h2>/);
   assert.match(pageSource, /id="member-tools-navigation-title">阶段扫描<\/h2>/);
   assert.match(pageSource, /<nav className="side-tools" aria-label="阶段扫描">/);
@@ -37,8 +37,8 @@ test("sidebar switches between market maps and cross-market relative trend", () 
   assert.match(pageSource, /requestView\("chinaIndices"\)/);
   assert.match(pageSource, /requestView\("hkSelected"\)/);
   assert.match(pageSource, /id="cross-market-navigation-title">跨市场地图<\/h2>/);
-  assert.match(pageSource, /requestView\("crossMarket"\)[^\n]+相对趋势<\/span>/);
-  assert.match(pageSource, /mapTitle: "跨市场相对趋势"/);
+  assert.match(pageSource, /requestView\("crossMarket"\)[^\n]+资产轮动<\/span>/);
+  assert.match(pageSource, /mapTitle: "资产轮动"/);
   const desktopMarketMenu = pageSource.slice(pageSource.indexOf('<nav className="side-nav" aria-label="市场地图">'), pageSource.indexOf('</nav>', pageSource.indexOf('<nav className="side-nav" aria-label="市场地图">')));
   const mobileMarketMenu = pageSource.slice(pageSource.indexOf('id="mobile-market-menu"'), pageSource.indexOf('</div>', pageSource.indexOf('id="mobile-market-menu"')));
   const expectedMarketOrder = ["global", "usSelected", "chinaIndices", "hkSelected", "commodity", "crypto7"];
@@ -418,7 +418,7 @@ test("phone map covers the six markets, both AI baskets and all relative pairs",
   const baskets = { aiIndustry: aiGroups, aiChina: chinaAiGroups };
   const pairs = [...layoutSource.matchAll(/"([A-Z]+-[A-Z]+)": \{ shortCode: "[A-Z]+\/[A-Z]+"/g)].map(m => m[1]);
   assert.equal(pairs.length, 15);
-  assert.match(board, /AI 产业地图[\s\S]*美股 AI 产业[\s\S]*中国 AI 产业[\s\S]*跨市场地图[\s\S]*相对趋势/);
+  assert.match(board, /AI 产业地图[\s\S]*美股 AI 产业[\s\S]*中国 AI 产业[\s\S]*跨市场地图[\s\S]*资产轮动/);
   for (const view of views) {
     const list = new RegExp(view + ": (\\[[^\\]]+\\])");
     const codes = baskets[view]?.flatMap(g => g.codes)

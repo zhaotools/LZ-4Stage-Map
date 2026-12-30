@@ -208,7 +208,7 @@ const viewMeta: Record<View, { mapKicker: string; mapTitle: string; regions: Reg
   usSelected: { mapKicker: "US MARKET", mapTitle: "美股市场", regions: ["全球", "美股", "大宗·宏观"], groups: ["美股", "大宗·宏观"] },
   chinaIndices: { mapKicker: "CHINA MARKET", mapTitle: "A股市场", regions: ["全球", "A股"], groups: ["A股"] },
   hkSelected: { mapKicker: "HONG KONG MARKET", mapTitle: "港股市场", regions: ["全球", "港股"], groups: ["港股"] },
-  crossMarket: { mapKicker: "CROSS-MARKET RELATIVE TREND", mapTitle: "跨市场相对趋势", regions: ["全球", ...crossMarketRegions], groups: crossMarketRegions },
+  crossMarket: { mapKicker: "ASSET ROTATION", mapTitle: "资产轮动", regions: ["全球", ...crossMarketRegions], groups: crossMarketRegions },
 };
 const mapPageTitles: Record<View, string> = {
   global: "全球市场趋势地图",
@@ -220,7 +220,7 @@ const mapPageTitles: Record<View, string> = {
   hkSelected: "港股市场趋势地图",
   commodity: "商品市场趋势地图",
   crypto7: "加密市场趋势地图",
-  crossMarket: "跨市场相对趋势",
+  crossMarket: "资产轮动",
 };
 const collectionOrder: Partial<Record<View, string[]>> = {
   ...marketOrder,
@@ -1507,7 +1507,7 @@ export default function Home() {
             <section className="side-nav-section" aria-labelledby="cross-market-navigation-title">
               <h2 id="cross-market-navigation-title">跨市场地图</h2>
               <nav className="side-nav" aria-label="跨市场地图">
-                <button className={`nav-item ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "crossMarket" ? "active" : ""}`} onClick={() => requestView("crossMarket")} aria-pressed={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "crossMarket"}><Grid2X2 size={18} /><span className="nav-label">{!isMember && <LockKeyhole className="nav-lock" size={11} aria-hidden="true" />}相对趋势</span></button>
+                <button className={`nav-item ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "crossMarket" ? "active" : ""}`} onClick={() => requestView("crossMarket")} aria-pressed={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "crossMarket"}><Grid2X2 size={18} /><span className="nav-label">{!isMember && <LockKeyhole className="nav-lock" size={11} aria-hidden="true" />}资产轮动</span></button>
               </nav>
             </section>
             <section className="side-nav-section" aria-labelledby="member-tools-navigation-title">
@@ -1577,7 +1577,7 @@ export default function Home() {
               </button>
               {mobileMenuOpen === "crossMarket" && (
                 <div className="mobile-dropdown-panel" id="mobile-cross-market-menu" role="menu" aria-label="跨市场地图">
-                  <button type="button" role="menuitem" className={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "crossMarket" ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView("crossMarket"); }}><Grid2X2 size={15} /><span>相对趋势</span>{!isMember && <LockKeyhole className="mobile-menu-lock" size={11} aria-hidden="true" />}</button>
+                  <button type="button" role="menuitem" className={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === "crossMarket" ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView("crossMarket"); }}><Grid2X2 size={15} /><span>资产轮动</span>{!isMember && <LockKeyhole className="mobile-menu-lock" size={11} aria-hidden="true" />}</button>
                 </div>
               )}
             </div>
@@ -1739,7 +1739,7 @@ export default function Home() {
 
           <section className="map-panel" id="stage-map">
             <div className="map-panel-head">
-              <div><span className="section-kicker">{activeViewMeta.mapKicker}</span><h2>{activeViewMeta.mapTitle}</h2><p>{view === "crossMarket" ? "比率上升表示分子跑赢分母，不代表分子资产一定上涨" : mapDisplay === "trend" ? "底色显示已确认阶段；外框提示待确认变化，不代表阶段已切换" : "横轴显示主阶段持续时间；纵轴显示当前阶段"}</p></div>
+              <div><span className="section-kicker">{activeViewMeta.mapKicker}</span><h2>{activeViewMeta.mapTitle}</h2><p>{view === "crossMarket" ? "通过资产价格比率的四阶段变化，观察不同资产之间的相对强弱与轮动趋势。比率上升表示分子跑赢分母，不代表分子资产一定上涨。" : mapDisplay === "trend" ? "底色显示已确认阶段；外框提示待确认变化，不代表阶段已切换" : "横轴显示主阶段持续时间；纵轴显示当前阶段"}</p></div>
               <div className="map-display-switch" role="group" aria-label="图表视图切换">
                 <button type="button" className={mapDisplay === "trend" ? "active" : ""} onClick={() => setMapDisplay("trend")} aria-pressed={mapDisplay === "trend"}><TrendingUp size={14} />趋势图</button>
                 <button type="button" className={mapDisplay === "quadrant" ? "active" : ""} onClick={() => { setMapDisplay("quadrant"); closeMarketCard(); }} aria-pressed={mapDisplay === "quadrant"}><Grid2X2 size={14} />象限图</button>
@@ -1779,7 +1779,7 @@ export default function Home() {
             {memberDialog === "locked" ? (
               <>
                 <h2 id="access-gate-title">LZ会员专享</h2>
-                <p>{pendingView === "myScan" ? "登录会员账号后建立自己的阶段扫描列表" : pendingView === "stockRadar" ? "登录会员账号后查看300只高流动性股票扫描结果" : pendingView === "trendRadar" ? "登录会员账号后查看全球阶段扫描结果" : pendingView === "crossMarket" ? "登录会员账号后查看跨市场相对趋势" : "登录会员账号后查看完整市场趋势地图"}</p>
+                <p>{pendingView === "myScan" ? "登录会员账号后建立自己的阶段扫描列表" : pendingView === "stockRadar" ? "登录会员账号后查看300只高流动性股票扫描结果" : pendingView === "trendRadar" ? "登录会员账号后查看全球阶段扫描结果" : pendingView === "crossMarket" ? "登录会员账号后查看资产轮动" : "登录会员账号后查看完整市场趋势地图"}</p>
                 <button className="member-login-cta" type="button" onClick={() => setMemberDialog("login")}>会员登录</button>
               </>
             ) : memberDialog === "dataError" ? (
