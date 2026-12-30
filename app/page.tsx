@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent, type PointerEvent, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { displayMeta, marketOrder } from "./lib/market-layout";
 import { AiComparison } from "./ai-comparison";
 import { chinaAiGroups, aiGroups, aiBreadth } from "./lib/ai-industry.mjs";
 import { flushSync } from "react-dom";
@@ -144,88 +145,7 @@ function isMemberView(view: View): view is MemberView {
   return memberOnlyViews.has(view as MemberView);
 }
 
-const displayMeta: Record<string, { shortCode: string; cols: number; rows: number }> = {
-  "100.HK": { shortCode: "0100", cols: 2, rows: 1 },
-  "GSPC.INDEX": { shortCode: "SPX", cols: 3, rows: 2 },
-  NDQ: { shortCode: "NDX", cols: 3, rows: 2 },
-  RSP: { shortCode: "RSP", cols: 2, rows: 1 },
-  IWM: { shortCode: "IWM", cols: 2, rows: 1 },
-  SOXX: { shortCode: "SOXX", cols: 3, rows: 2 },
-  VIX: { shortCode: "VIX", cols: 3, rows: 2 },
-  XLF: { shortCode: "XLF", cols: 2, rows: 1 },
-  XLE: { shortCode: "XLE", cols: 2, rows: 1 },
-  XLV: { shortCode: "XLV", cols: 2, rows: 1 },
-  XLI: { shortCode: "XLI", cols: 2, rows: 1 },
-  XLY: { shortCode: "XLY", cols: 2, rows: 1 },
-  "BRK.B": { shortCode: "BRK", cols: 2, rows: 1 },
-  "000510.SH": { shortCode: "000510", cols: 2, rows: 1 },
-  "000300.SH": { shortCode: "000300", cols: 6, rows: 2 },
-  "000905.SH": { shortCode: "000905", cols: 2, rows: 1 },
-  "000852.SH": { shortCode: "000852", cols: 2, rows: 1 },
-  "000984.SH": { shortCode: "000984", cols: 2, rows: 1 },
-  SZ399006: { shortCode: "399006", cols: 6, rows: 2 },
-  "000688.SH": { shortCode: "000688", cols: 2, rows: 1 },
-  "000985.SH": { shortCode: "000985", cols: 2, rows: 1 },
-  "931865.CSI": { shortCode: "半导体", cols: 2, rows: 1 },
-  "930651.CSI": { shortCode: "计算机", cols: 2, rows: 1 },
-  "399975.SZ": { shortCode: "证券", cols: 2, rows: 1 },
-  "399986.SZ": { shortCode: "银行", cols: 2, rows: 1 },
-  "930708.CSI": { shortCode: "有色", cols: 2, rows: 1 },
-  "399933.SZ": { shortCode: "医药", cols: 2, rows: 1 },
-  "399997.SZ": { shortCode: "白酒", cols: 2, rows: 1 },
-  "930997.CSI": { shortCode: "新能源车", cols: 2, rows: 1 },
-  HSI: { shortCode: "HSI", cols: 6, rows: 2 },
-  HSTECH: { shortCode: "HSTECH", cols: 6, rows: 2 },
-  HSEWI: { shortCode: "HSEWI", cols: 6, rows: 2 },
-  "700.HK": { shortCode: "0700", cols: 2, rows: 1 },
-  "9988.HK": { shortCode: "9988", cols: 2, rows: 1 },
-  "1810.HK": { shortCode: "1810", cols: 2, rows: 1 },
-  "3690.HK": { shortCode: "3690", cols: 2, rows: 1 },
-  "5.HK": { shortCode: "0005", cols: 2, rows: 1 },
-  "1299.HK": { shortCode: "1299", cols: 2, rows: 1 },
-  "388.HK": { shortCode: "0388", cols: 2, rows: 1 },
-  "939.HK": { shortCode: "0939", cols: 2, rows: 1 },
-  "941.HK": { shortCode: "0941", cols: 2, rows: 1 },
-  "883.HK": { shortCode: "0883", cols: 2, rows: 1 },
-  "1211.HK": { shortCode: "1211", cols: 2, rows: 1 },
-  "16.HK": { shortCode: "0016", cols: 2, rows: 1 },
-  "2.HK": { shortCode: "0002", cols: 2, rows: 1 },
-  "1093.HK": { shortCode: "1093", cols: 2, rows: 1 },
-  N225: { shortCode: "N225", cols: 3, rows: 4 },
-  KOSPI: { shortCode: "KOSPI", cols: 3, rows: 4 },
-  STOXX50E: { shortCode: "STOXX50", cols: 6, rows: 4 },
-  DXY: { shortCode: "DXY", cols: 3, rows: 2 },
-  US10Y: { shortCode: "US10Y", cols: 3, rows: 2 },
-  CL: { shortCode: "OIL", cols: 3, rows: 2 },
-  XAU: { shortCode: "GOLD", cols: 3, rows: 2 },
-  DJP: { shortCode: "BCOM", cols: 2, rows: 1 },
-  XAG: { shortCode: "SILVER", cols: 2, rows: 1 },
-  HG: { shortCode: "COPPER", cols: 2, rows: 1 },
-  ALI: { shortCode: "ALUMINUM", cols: 2, rows: 1 },
-  NG: { shortCode: "NATGAS", cols: 2, rows: 1 },
-  ZC: { shortCode: "CORN", cols: 2, rows: 1 },
-  ZW: { shortCode: "WHEAT", cols: 2, rows: 1 },
-  ZS: { shortCode: "SOYBEAN", cols: 2, rows: 1 },
-  "BTC-USD": { shortCode: "BTC", cols: 6, rows: 4 },
-  "ETH-USD": { shortCode: "ETH", cols: 3, rows: 2 },
-  "SOL-USD": { shortCode: "SOL", cols: 3, rows: 2 },
-  "HYPE-USD": { shortCode: "HYPE", cols: 3, rows: 2 },
-  HOOD: { shortCode: "HOOD", cols: 3, rows: 2 },
-  CRCL: { shortCode: "CRCL", cols: 3, rows: 2 },
-  COIN: { shortCode: "COIN", cols: 3, rows: 2 },
-  MSTR: { shortCode: "MSTR", cols: 3, rows: 2 },
-  "BTC-SOXX": { shortCode: "BTC/SOXX", cols: 3, rows: 4 },
-  "BTC-QQQ": { shortCode: "BTC/QQQ", cols: 3, rows: 4 },
-  "BTC-SMH": { shortCode: "BTC/SMH", cols: 3, rows: 4 },
-  "SOXX-SPY": { shortCode: "SOXX/SPY", cols: 3, rows: 4 },
-  "RSP-SPY": { shortCode: "RSP/SPY", cols: 3, rows: 4 },
-  "SMH-QQQ": { shortCode: "SMH/QQQ", cols: 3, rows: 4 },
-  "SMH-SOXX": { shortCode: "SMH/SOXX", cols: 3, rows: 4 },
-  "ASHR-SPY": { shortCode: "ASHR/SPY", cols: 3, rows: 4 },
-  "KTEC-QQQ": { shortCode: "KTEC/QQQ", cols: 3, rows: 4 },
-  "BTC-GLD": { shortCode: "BTC/GLD", cols: 3, rows: 4 },
-  "GLD-SPY": { shortCode: "GLD/SPY", cols: 3, rows: 4 },
-};
+
 
 type DashboardMarket = Omit<Market, "shortCode" | "cols" | "rows" | "stage" | "previousStage" | "region" | "signal" | "collections" | "dataStatus" | "cryptoFreshness"> & {
   stage: string;
@@ -303,14 +223,9 @@ const mapPageTitles: Record<View, string> = {
   crossMarket: "跨市场相对趋势",
 };
 const collectionOrder: Partial<Record<View, string[]>> = {
-  global: ["GSPC.INDEX", "NDQ", "SOXX", "VIX", "000300.SH", "SZ399006", "HSI", "HSTECH", "N225", "KOSPI", "STOXX50E", "DXY", "US10Y", "XAU", "CL", "BTC-USD", "ETH-USD"],
-  crypto7: ["HOOD", "CRCL", "COIN", "MSTR", "BTC-USD", "ETH-USD", "SOL-USD", "HYPE-USD"],
-  commodity: ["DJP", "XAU", "XAG", "HG", "ALI", "CL", "NG", "ZC", "ZW", "ZS"],
+  ...marketOrder,
   aiChina: chinaAiGroups.flatMap(group => group.codes),
   aiIndustry: aiGroups.flatMap(group => group.codes),
-  usSelected: ["GSPC.INDEX", "NDQ", "RSP", "IWM", "VIX", "SOXX", "XLF", "XLE", "XLV", "XLI", "XLY", "NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "TSLA", "BRK.B", "WMT", "DXY", "US10Y"],
-  chinaIndices: ["000510.SH", "000300.SH", "000905.SH", "000852.SH", "000984.SH", "SZ399006", "000688.SH", "000985.SH", "931865.CSI", "930651.CSI", "399975.SZ", "399986.SZ", "930708.CSI", "399933.SZ", "399997.SZ", "930997.CSI"],
-  hkSelected: ["HSI", "HSTECH", "HSEWI", "700.HK", "9988.HK", "5.HK", "1299.HK", "388.HK", "939.HK", "1810.HK", "3690.HK", "941.HK", "883.HK", "1211.HK", "16.HK", "2.HK", "1093.HK"],
   crossMarket: ["BTC-SOXX", "BTC-QQQ", "SOXX-SPY", "RSP-SPY", "ASHR-SPY", "KTEC-QQQ", "BTC-GLD", "GLD-SPY"],
 };
 const usMapGroups = [

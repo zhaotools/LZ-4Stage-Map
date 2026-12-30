@@ -4,6 +4,7 @@ import test from "node:test";
 import { STAGE_PRESENTATION } from "../app/lib/stage-presentation.mjs";
 
 const pageSource = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+const layoutSource = await readFile(new URL("../app/lib/market-layout.ts", import.meta.url), "utf8");
 const cssSource = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 const indexSource = await readFile(new URL("../pages-site/index.html", import.meta.url), "utf8");
 const frameworkSource = await readFile(new URL("../public/lz-4stage-framework.svg", import.meta.url), "utf8");
@@ -246,32 +247,32 @@ test("sidebar switches between market maps and cross-market relative trend", () 
   assert.match(cssSource, /\.topbar \{[^}]*margin-bottom: 12px;/);
   assert.doesNotMatch(pageSource, /activeViewMeta\.(?:eyebrow|subtitle)/);
   assert.match(pageSource, /return region === "大宗·宏观" \? "宏观" : region/);
-  assert.match(pageSource, /global: \["GSPC\.INDEX", "NDQ", "SOXX", "VIX", "000300\.SH", "SZ399006", "HSI", "HSTECH", "N225", "KOSPI", "STOXX50E", "DXY", "US10Y", "XAU", "CL", "BTC-USD", "ETH-USD"\]/);
-  assert.match(pageSource, /crypto7: \["HOOD", "CRCL", "COIN", "MSTR", "BTC-USD", "ETH-USD", "SOL-USD", "HYPE-USD"\]/);
-  assert.match(pageSource, /commodity: \["DJP", "XAU", "XAG", "HG", "ALI", "CL", "NG", "ZC", "ZW", "ZS"\]/);
-  assert.match(pageSource, /"SOL-USD": \{ shortCode: "SOL", cols: 3, rows: 2 \}/);
+  assert.match(layoutSource, /global: \["GSPC\.INDEX", "NDQ", "SOXX", "VIX", "000300\.SH", "SZ399006", "HSI", "HSTECH", "N225", "KOSPI", "STOXX50E", "DXY", "US10Y", "XAU", "CL", "BTC-USD", "ETH-USD"\]/);
+  assert.match(layoutSource, /crypto7: \["HOOD", "CRCL", "COIN", "MSTR", "BTC-USD", "ETH-USD", "SOL-USD", "HYPE-USD"\]/);
+  assert.match(layoutSource, /commodity: \["DJP", "XAU", "XAG", "HG", "ALI", "CL", "NG", "ZC", "ZW", "ZS"\]/);
+  assert.match(layoutSource, /"SOL-USD": \{ shortCode: "SOL", cols: 3, rows: 2 \}/);
   assert.doesNotMatch(pageSource, /item\.code === "BTC-USD" \? 6/);
-  assert.match(pageSource, /usSelected: \["GSPC\.INDEX", "NDQ", "RSP", "IWM", "VIX", "SOXX", "XLF", "XLE", "XLV", "XLI", "XLY", "NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "TSLA", "BRK\.B", "WMT", "DXY", "US10Y"\]/);
+  assert.match(layoutSource, /usSelected: \["GSPC\.INDEX", "NDQ", "RSP", "IWM", "VIX", "SOXX", "XLF", "XLE", "XLV", "XLI", "XLY", "NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "TSLA", "BRK\.B", "WMT", "DXY", "US10Y"\]/);
   assert.match(pageSource, /label: "市场", className: "map-us-market"/);
   assert.match(pageSource, /label: "行业", className: "map-us-sector"/);
   assert.match(pageSource, /label: "核心资产", className: "map-us-leaders"/);
   assert.match(pageSource, /group="宏观" className="map-us-macro"/);
   assert.doesNotMatch(pageSource, /label: "(?:MARKET｜市场|SECTOR｜行业|LEADERS｜核心资产|INDEX|MEGA CAP|SECTOR)"/);
-  assert.match(pageSource, /"BRK\.B": \{ shortCode: "BRK"/);
-  assert.match(pageSource, /chinaIndices: \["000510\.SH", "000300\.SH", "000905\.SH", "000852\.SH", "000984\.SH", "SZ399006", "000688\.SH", "000985\.SH", "931865\.CSI", "930651\.CSI", "399975\.SZ", "399986\.SZ", "930708\.CSI", "399933\.SZ", "399997\.SZ", "930997\.CSI"\]/);
+  assert.match(layoutSource, /"BRK\.B": \{ shortCode: "BRK"/);
+  assert.match(layoutSource, /chinaIndices: \["000510\.SH", "000300\.SH", "000905\.SH", "000852\.SH", "000984\.SH", "SZ399006", "000688\.SH", "000985\.SH", "931865\.CSI", "930651\.CSI", "399975\.SZ", "399986\.SZ", "930708\.CSI", "399933\.SZ", "399997\.SZ", "930997\.CSI"\]/);
   assert.match(pageSource, /label: "市场", className: "map-china-market", codes: \["000510\.SH", "000300\.SH", "000905\.SH", "000852\.SH", "000984\.SH", "SZ399006", "000688\.SH", "000985\.SH"\]/);
   assert.match(pageSource, /label: "行业", className: "map-china-sector", codes: \["931865\.CSI", "930651\.CSI", "399975\.SZ", "399986\.SZ", "930708\.CSI", "399933\.SZ", "399997\.SZ", "930997\.CSI"\]/);
-  assert.match(pageSource, /"931865\.CSI": \{ shortCode: "半导体"/);
-  assert.match(pageSource, /"930651\.CSI": \{ shortCode: "计算机"/);
-  assert.match(pageSource, /"930997\.CSI": \{ shortCode: "新能源车"/);
-  assert.match(pageSource, /hkSelected: \["HSI", "HSTECH", "HSEWI", "700\.HK", "9988\.HK", "5\.HK", "1299\.HK", "388\.HK", "939\.HK", "1810\.HK", "3690\.HK", "941\.HK", "883\.HK", "1211\.HK", "16\.HK", "2\.HK", "1093\.HK"\]/);
+  assert.match(layoutSource, /"931865\.CSI": \{ shortCode: "半导体"/);
+  assert.match(layoutSource, /"930651\.CSI": \{ shortCode: "计算机"/);
+  assert.match(layoutSource, /"930997\.CSI": \{ shortCode: "新能源车"/);
+  assert.match(layoutSource, /hkSelected: \["HSI", "HSTECH", "HSEWI", "700\.HK", "9988\.HK", "5\.HK", "1299\.HK", "388\.HK", "939\.HK", "1810\.HK", "3690\.HK", "941\.HK", "883\.HK", "1211\.HK", "16\.HK", "2\.HK", "1093\.HK"\]/);
   assert.match(pageSource, /label: "指数", className: "map-hk-index", codes: \["HSI", "HSTECH", "HSEWI"\]/);
   assert.match(pageSource, /label: "核心蓝筹", className: "map-hk-mega", codes: \["700\.HK", "9988\.HK", "5\.HK", "1299\.HK", "388\.HK", "939\.HK"\]/);
   assert.match(pageSource, /label: "行业代表", className: "map-hk-sector", codes: \["1810\.HK", "3690\.HK", "941\.HK", "883\.HK", "1211\.HK", "16\.HK", "2\.HK", "1093\.HK"\]/);
-  assert.match(pageSource, /"5\.HK": \{ shortCode: "0005"/);
-  assert.match(pageSource, /"388\.HK": \{ shortCode: "0388"/);
-  assert.match(pageSource, /"16\.HK": \{ shortCode: "0016"/);
-  assert.match(pageSource, /"2\.HK": \{ shortCode: "0002"/);
+  assert.match(layoutSource, /"5\.HK": \{ shortCode: "0005"/);
+  assert.match(layoutSource, /"388\.HK": \{ shortCode: "0388"/);
+  assert.match(layoutSource, /"16\.HK": \{ shortCode: "0016"/);
+  assert.match(layoutSource, /"2\.HK": \{ shortCode: "0002"/);
   assert.match(pageSource, /hydrateMarkets\(memberSnapshots\[view\]\?\.markets \?\? \[\]\)/);
   assert.match(cssSource, /\.view-crypto7 \.map-美股/);
   assert.match(pageSource, /label: "商品综合", className: "map-commodity-overall", codes: \["DJP"\]/);
@@ -333,7 +334,7 @@ test("sidebar switches between market maps and cross-market relative trend", () 
   assert.match(cssSource, /\.distribution-fill \{[^}]*inset: 0 0 0 auto;/);
   assert.match(cssSource, /\.map-大宗-宏观 \{ grid-area: 5 \/ 1 \/ 9 \/ 5; \}/);
   assert.match(cssSource, /\.map-加密 \{ grid-area: 5 \/ 5 \/ 9 \/ 8; \}/);
-  assert.match(pageSource, /KOSPI: \{ shortCode: "KOSPI", cols: 3, rows: 4 \}/);
+  assert.match(layoutSource, /KOSPI: \{ shortCode: "KOSPI", cols: 3, rows: 4 \}/);
   assert.match(cssSource, /\.map-日韩股市 \{ grid-area: 5 \/ 8 \/ 9 \/ 11; \}/);
   assert.match(cssSource, /\.map-欧股 \{ grid-area: 5 \/ 11 \/ 9 \/ 13; \}/);
   assert.match(cssSource, /@media \(max-width: 780px\)[\s\S]*?\.map-日韩股市 \.map-tiles \{ grid-template-columns: 1fr; grid-template-rows: repeat\(2,/);
@@ -394,4 +395,22 @@ test("China AI uses the archived basket only before the switch, with no backfill
     "2026-11-23": 0, "2026-12-07": 2, "2026-12-14": 5,
   }});
   assert.deepEqual(rows.slice(-4).map(r => r.china), [0, null, 2, 0]);
+});
+
+test("phone map uses the same six market lists and every tile fits a row", async () => {
+  const board = await readFile(new URL("../pages-site/mobile/board.tsx", import.meta.url), "utf8");
+  const manifest = JSON.parse(await readFile(new URL("../public/mobile/manifest.webmanifest", import.meta.url)));
+  assert.equal(manifest.start_url, "./");
+  assert.equal(manifest.scope, "./");
+  assert.equal(manifest.display, "standalone");
+  assert.match(pageSource, /\.\.\.marketOrder/);
+  const views = [...board.matchAll(/key:"(\w+)", name:/g)].map(match => match[1]);
+  assert.deepEqual(views, ["global","usSelected","chinaIndices","hkSelected","commodity","crypto7"]);
+  for (const view of views) {
+    const list = new RegExp(view + ": (\\[[^\\]]+\\])");
+    const codes = JSON.parse(layoutSource.match(list)[1]);
+    const rows = JSON.parse(board.match(list)[1]);
+    assert.equal(new Set(codes).size, codes.length);
+    assert.equal(rows.reduce((a,b) => a+b,0), codes.length);
+  }
 });
