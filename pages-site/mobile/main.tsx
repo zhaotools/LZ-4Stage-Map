@@ -10,7 +10,7 @@ import { ratioAssets } from "./ratios.mjs";
 import "./mobile.css";
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
-const logo = import.meta.env.BASE_URL + "lz-logo-v2.png";
+const logo = import.meta.env.BASE_URL + "mobile/stages-v5-192.png";
 function Login({ message, reload }: { message: string; reload: () => void }) {
   const [token, setToken] = useState<string | null>(null);
   const [reset, setReset] = useState(0);
@@ -30,7 +30,7 @@ function Login({ message, reload }: { message: string; reload: () => void }) {
     }
   }
   return <main className="gate"><form onSubmit={submit}>
-    <img src={logo} width="54" height="54" alt="LZ" />
+    <img src={logo} width="54" height="54" alt="阶段地图" />
     <h1>全球市场趋势地图</h1>
     <label>会员邮箱<input name="email" type="email" autoComplete="username" required /></label>
     <label>密码<input name="password" type="password" autoComplete="current-password" required /></label>
