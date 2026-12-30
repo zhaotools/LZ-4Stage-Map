@@ -400,6 +400,13 @@ test("China AI uses the archived basket only before the switch, with no backfill
 test("phone map covers the six markets, both AI baskets and all relative pairs", async () => {
   const board = await readFile(new URL("../pages-site/mobile/board.tsx", import.meta.url), "utf8");
   const manifest = JSON.parse(await readFile(new URL("../public/mobile/manifest.webmanifest", import.meta.url)));
+  const mobileHtml = await readFile(new URL("../pages-site/mobile/index.html", import.meta.url), "utf8");
+  assert.equal(manifest.name, "四季地图");
+  assert.equal(manifest.short_name, manifest.name);
+  assert.ok(mobileHtml.includes(`<title>${manifest.name}</title>`));
+  for (const tag of ["application-name", "apple-mobile-web-app-title"]) {
+    assert.ok(mobileHtml.includes(`name="${tag}" content="${manifest.name}"`));
+  }
   assert.equal(manifest.start_url, "./");
   assert.equal(manifest.scope, "./");
   assert.equal(manifest.display, "standalone");
