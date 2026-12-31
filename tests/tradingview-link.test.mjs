@@ -15,6 +15,8 @@ test("maps every market family to its TradingView symbol", () => {
   assert.equal(tradingViewSymbolFor(market("BRK.B", "美股", "NYSE")), "NYSE:BRK.B");
   assert.equal(tradingViewSymbolFor(market("000300.SH", "A股", "CSI")), "SSE:000300");
   assert.equal(tradingViewSymbolFor(market("SZ399006", "A股", "SZSE")), "SZSE:399006");
+  assert.equal(tradingViewSymbolFor(market("H30590.CSI", "A股", "CSI")), "SSE:H30590");
+  assert.equal(tradingViewSymbolFor(market("399994.SZ", "A股", "SZSE")), "SZSE:399994");
   assert.equal(tradingViewSymbolFor(market("931865.CSI", "A股", "CSI")), "SSE:931865");
   assert.equal(tradingViewSymbolFor(market("700.HK", "港股", "HKEX")), "HKEX:700");
   assert.equal(tradingViewSymbolFor(market("HSTECH", "港股", "HKEX")), "HSI:HSTECH");

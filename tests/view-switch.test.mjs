@@ -259,9 +259,9 @@ test("sidebar switches between market maps and asset rotation", () => {
   assert.match(pageSource, /group="宏观" className="map-us-macro"/);
   assert.doesNotMatch(pageSource, /label: "(?:MARKET｜市场|SECTOR｜行业|LEADERS｜核心资产|INDEX|MEGA CAP|SECTOR)"/);
   assert.match(layoutSource, /"BRK\.B": \{ shortCode: "BRK"/);
-  assert.match(layoutSource, /chinaIndices: \["000510\.SH", "000300\.SH", "000905\.SH", "000852\.SH", "000984\.SH", "SZ399006", "000688\.SH", "000985\.SH", "931865\.CSI", "930651\.CSI", "399975\.SZ", "399986\.SZ", "930708\.CSI", "399933\.SZ", "399997\.SZ", "930997\.CSI"\]/);
+  assert.match(layoutSource, /chinaIndices: \["000510\.SH", "000300\.SH", "000905\.SH", "000852\.SH", "000984\.SH", "SZ399006", "000688\.SH", "000985\.SH", "931865\.CSI", "930651\.CSI", "399994\.SZ", "H30590\.CSI", "930997\.CSI", "399975\.SZ", "399986\.SZ", "930708\.CSI", "399933\.SZ", "399997\.SZ"\]/);
   assert.match(pageSource, /label: "市场", className: "map-china-market", codes: \["000510\.SH", "000300\.SH", "000905\.SH", "000852\.SH", "000984\.SH", "SZ399006", "000688\.SH", "000985\.SH"\]/);
-  assert.match(pageSource, /label: "行业", className: "map-china-sector", codes: \["931865\.CSI", "930651\.CSI", "399975\.SZ", "399986\.SZ", "930708\.CSI", "399933\.SZ", "399997\.SZ", "930997\.CSI"\]/);
+  assert.match(pageSource, /label: "行业", className: "map-china-sector", codes: \["931865\.CSI", "930651\.CSI", "399994\.SZ", "H30590\.CSI", "930997\.CSI", "399975\.SZ", "399986\.SZ", "930708\.CSI", "399933\.SZ", "399997\.SZ"\]/);
   assert.match(layoutSource, /"931865\.CSI": \{ shortCode: "半导体"/);
   assert.match(layoutSource, /"930651\.CSI": \{ shortCode: "计算机"/);
   assert.match(layoutSource, /"930997\.CSI": \{ shortCode: "新能源车"/);
@@ -319,7 +319,8 @@ test("sidebar switches between market maps and asset rotation", () => {
   assert.match(cssSource, /\.view-usSelected\.single-map \.map-大宗-宏观 \.map-tiles \{ grid-template-columns: repeat\(2,/);
   assert.match(cssSource, /\.view-chinaIndices \.map-china-market \{ grid-area: 1 \/ 1 \/ 5 \/ 13; \}/);
   assert.match(cssSource, /\.view-chinaIndices \.map-china-sector \{ grid-area: 5 \/ 1 \/ 9 \/ 13; \}/);
-  assert.match(cssSource, /\.view-chinaIndices \.map-china-market \.map-tiles, \.view-chinaIndices \.map-china-sector \.map-tiles \{ grid-template-columns: repeat\(4,/);
+  assert.match(cssSource, /\.view-chinaIndices \.map-china-market \.map-tiles \{ grid-template-columns: repeat\(4,/);
+  assert.match(cssSource, /\.view-chinaIndices \.map-china-sector \.map-tiles \{ grid-template-columns: repeat\(5,/);
   assert.match(cssSource, /\.view-hkSelected \.map-hk-index \{ grid-area: 1 \/ 1 \/ 3 \/ 13; \}/);
   assert.match(cssSource, /\.view-hkSelected \.map-hk-mega \{ grid-area: 3 \/ 1 \/ 6 \/ 13; \}/);
   assert.match(cssSource, /\.view-hkSelected \.map-hk-sector \{ grid-area: 6 \/ 1 \/ 9 \/ 13; \}/);

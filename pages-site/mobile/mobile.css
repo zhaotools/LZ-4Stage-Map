@@ -211,7 +211,8 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
 .map .named-asset b { font-size: min(20cqw, 25cqh, 20px) }
 .map .named-asset small { font-size: min(14cqw, 19cqh, 15px); font-weight: 500 }
 .map .named-asset span { font-size: min(13.5cqw, 19cqh, 14px) }
-.map[data-view=aiChina] .named-asset small { font-size: min(17cqw, 19cqh, 15px) }
+.map[data-view=aiChina] .named-asset small,
+.map[data-view=chinaIndices] > div:nth-child(n+3) .named-asset small { font-size: min(17cqw, 19cqh, 15px) }
 
 .season-guide {
   flex: 1;

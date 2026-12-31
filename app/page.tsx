@@ -235,7 +235,7 @@ const usMapGroups = [
 const usMacroCodes = ["DXY", "US10Y"];
 const chinaMapGroups = [
   { label: "市场", className: "map-china-market", codes: ["000510.SH", "000300.SH", "000905.SH", "000852.SH", "000984.SH", "SZ399006", "000688.SH", "000985.SH"] },
-  { label: "行业", className: "map-china-sector", codes: ["931865.CSI", "930651.CSI", "399975.SZ", "399986.SZ", "930708.CSI", "399933.SZ", "399997.SZ", "930997.CSI"] },
+  { label: "行业", className: "map-china-sector", codes: ["931865.CSI", "930651.CSI", "399994.SZ", "H30590.CSI", "930997.CSI", "399975.SZ", "399986.SZ", "930708.CSI", "399933.SZ", "399997.SZ"] },
 ] as const;
 const hkMapGroups = [
   { label: "指数", className: "map-hk-index", codes: ["HSI", "HSTECH", "HSEWI"] },

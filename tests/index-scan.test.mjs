@@ -4,8 +4,10 @@ import test from "node:test";
 
 import { indexCodeOptionsFor, matchS2ScanRules, resolveMapIndexLookup } from "../app/lib/index-scan.mjs";
 
-test("existing region tabs offer exactly the selected 30 map assets", () => {
-  assert.equal(indexCodeOptionsFor("A股").length, 16);
+test("existing region tabs offer exactly the selected 32 map assets", () => {
+  assert.equal(indexCodeOptionsFor("A股").length, 18);
+  assert.equal(resolveMapIndexLookup("A股", "h30590")?.code, "H30590.CSI");
+  assert.equal(resolveMapIndexLookup("A股", "399994")?.code, "399994.SZ");
   assert.equal(indexCodeOptionsFor("港股").length, 3);
   assert.equal(indexCodeOptionsFor("美股").length, 11);
   assert.deepEqual(indexCodeOptionsFor("加密"), []);

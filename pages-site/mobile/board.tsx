@@ -49,7 +49,7 @@ function tileName(m: Asset) {
 const color = (m: Asset) => m.cryptoFreshness === "unavailable" ? "#75839b" : STAGE_PRESENTATION[m.stage].color;
 const rows: Record<Exclude<View, "crossMarket">, number[]> = {
   aiIndustry: [3,3,5,5,4], aiChina: [5,3,5,4,3],
-  global: [4,4,3,4,2], usSelected: [5,3,3,5,4,2], chinaIndices: [4,4,4,4],
+  global: [4,4,3,4,2], usSelected: [5,3,3,5,4,2], chinaIndices: [4,4,5,5],
   hkSelected: [3,3,3,4,4], commodity: [3,3,4], crypto7: [4,4],
 };
 function Details({ asset: m }: { asset: Asset }) {

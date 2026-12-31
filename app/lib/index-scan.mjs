@@ -2,7 +2,7 @@
 const INDEX_CODES = {
   chinaIndices: new Set([
     "000984.SH", "SZ399006", "000688.SH", "000510.SH", "000300.SH", "000905.SH",
-    "000852.SH", "000985.SH", "931865.CSI", "930651.CSI", "399986.SZ", "399975.SZ",
+    "000852.SH", "000985.SH", "931865.CSI", "930651.CSI", "399994.SZ", "H30590.CSI", "399986.SZ", "399975.SZ",
     "930708.CSI", "399997.SZ", "399933.SZ", "930997.CSI",
   ]),
   hkSelected: new Set(["HSI", "HSTECH", "HSEWI"]),

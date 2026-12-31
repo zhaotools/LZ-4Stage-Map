@@ -22,6 +22,8 @@ export const displayMeta: Record<string, { shortCode: string; cols: number; rows
   "000985.SH": { shortCode: "000985", cols: 2, rows: 1 },
   "931865.CSI": { shortCode: "半导体", cols: 2, rows: 1 },
   "930651.CSI": { shortCode: "计算机", cols: 2, rows: 1 },
+  "399994.SZ": { shortCode: "信息安全", cols: 2, rows: 1 },
+  "H30590.CSI": { shortCode: "机器人", cols: 2, rows: 1 },
   "399975.SZ": { shortCode: "证券", cols: 2, rows: 1 },
   "399986.SZ": { shortCode: "银行", cols: 2, rows: 1 },
   "930708.CSI": { shortCode: "有色", cols: 2, rows: 1 },
@@ -91,6 +93,6 @@ export const marketOrder = {
   crypto7: ["HOOD", "CRCL", "COIN", "MSTR", "BTC-USD", "ETH-USD", "SOL-USD", "HYPE-USD"],
   commodity: ["DJP", "XAU", "XAG", "HG", "ALI", "CL", "NG", "ZC", "ZW", "ZS"],
   usSelected: ["GSPC.INDEX", "NDQ", "RSP", "IWM", "VIX", "SOXX", "XLF", "XLE", "XLV", "XLI", "XLY", "NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "TSLA", "BRK.B", "WMT", "DXY", "US10Y"],
-  chinaIndices: ["000510.SH", "000300.SH", "000905.SH", "000852.SH", "000984.SH", "SZ399006", "000688.SH", "000985.SH", "931865.CSI", "930651.CSI", "399975.SZ", "399986.SZ", "930708.CSI", "399933.SZ", "399997.SZ", "930997.CSI"],
+  chinaIndices: ["000510.SH", "000300.SH", "000905.SH", "000852.SH", "000984.SH", "SZ399006", "000688.SH", "000985.SH", "931865.CSI", "930651.CSI", "399994.SZ", "H30590.CSI", "930997.CSI", "399975.SZ", "399986.SZ", "930708.CSI", "399933.SZ", "399997.SZ"],
   hkSelected: ["HSI", "HSTECH", "HSEWI", "700.HK", "9988.HK", "5.HK", "1299.HK", "388.HK", "939.HK", "1810.HK", "3690.HK", "941.HK", "883.HK", "1211.HK", "16.HK", "2.HK", "1093.HK"],
 };
