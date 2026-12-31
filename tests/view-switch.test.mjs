@@ -434,3 +434,13 @@ test("phone map covers the six markets, both AI baskets and all relative pairs",
     assert.equal(rows.reduce((a,b) => a+b,0), codes.length);
   }
 });
+
+test("mobile handbook uses all four seasons and the same curve as the website", async () => {
+  const mobile = await readFile(new URL("../pages-site/mobile/main.tsx", import.meta.url), "utf8");
+  const guide = await readFile(new URL("../pages-site/mobile/season-guide.tsx", import.meta.url), "utf8");
+  assert.match(mobile, /用户手册[\s\S]*四季框架/);
+  assert.match(mobile, /guide \? <SeasonGuide/);
+  for (const stage of Object.keys(STAGE_PRESENTATION)) assert.ok(guide.includes(stage + ":"));
+  assert.ok(guide.includes("lz-4stage-substages.png") && pageSource.includes("lz-4stage-substages.png"));
+  assert.match(guide, /放大四季曲线/);
+});

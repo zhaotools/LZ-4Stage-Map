@@ -7,6 +7,7 @@ import { TurnstileWidget } from "../../app/components/turnstile-widget";
 import { startWeeklyRefresh, validateSnapshot } from "../../app/lib/weekly-refresh.mjs";
 import { Board, markets, marketOrder, sections, type Asset, type View } from "./board";
 import { ratioAssets } from "./ratios.mjs";
+import { SeasonGuide } from "./season-guide";
 import "./mobile.css";
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
@@ -65,6 +66,7 @@ function App() {
     try { localStorage.setItem(collapseKey, collapsed ? "0" : "1"); } catch { /* Private browsing */ }
   }
 
+  const [guide, setGuide] = useState(false);
   const [view, setView] = useState(initialView);
   const [data, setData] = useState<{ profile: MemberProfile; assets: Asset[]; view: View }>();
   const [login, setLogin] = useState<string>();
@@ -151,7 +153,7 @@ function App() {
     <button onClick={() => { setFailed(false); setView("global"); reload(); }}>返回全球市场</button>
     <button onClick={() => setLogin("")}>重新登录</button></section></main>;
   if (!data || (!desktop && data.view !== view)) return <main className="gate" role="status">正在加载四季地图</main>;
-  const title = markets.find(m => m.key === view)?.name;
+  const title = guide ? "四季框架" : markets.find(m => m.key === view)?.name;
   const navigation = (
     <nav aria-label="市场导航">
       <header><strong>{appName}</strong>
@@ -162,14 +164,21 @@ function App() {
       <div className="market-list">
         {sections.map(section => <section key={section.title} aria-label={section.title}>
           <h2>{section.title}</h2>
-          {section.items.map(m => <button key={m.key} aria-current={m.key === view} onClick={() => {
+          {section.items.map(m => <button key={m.key} aria-current={!guide && m.key === view} onClick={() => {
             menu.current?.close();
+            setGuide(false);
             setView(m.key);
           }}>
             {m.name}
-            {!desktop && <>{m.key === view && <Check size={16}/>}<small>{m.key === view ? data.assets.length : marketOrder[m.key].length}</small></>}
+            {!desktop && <>{!guide && m.key === view && <Check size={16}/>}<small>{m.key === view ? data.assets.length : marketOrder[m.key].length}</small></>}
           </button>)}
         </section>)}
+        <section aria-label="用户手册">
+          <h2>用户手册</h2>
+          <button aria-current={guide} onClick={() => { menu.current?.close(); setGuide(true); }}>
+            四季框架{!desktop && guide && <Check size={16}/>}
+          </button>
+        </section>
       </div>
       <footer><span>{data.profile.display_name}</span><button onClick={async () => {
         menu.current?.close();
@@ -188,7 +197,7 @@ function App() {
         <span>{appName}</span>
       </>}
     </header>
-    {data.view === view
+    {guide ? <SeasonGuide /> : data.view === view
       ? <Board key={data.profile.user_id + view} view={view} assets={data.assets} />
       : <div className="loading-market" role="status">正在加载{title}</div>}
     {!desktop && <dialog ref={menu} aria-label="市场导航" onClick={e => { if (e.target === menu.current) menu.current.close(); }}>

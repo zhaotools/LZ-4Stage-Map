@@ -49,7 +49,7 @@ nav header{color:inherit;padding:0 10px;border-bottom:1px solid #e8edf4}
 @media(orientation:landscape) and (max-height:500px){
   dialog{width:min(96vw,620px)}
   .market-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-  .market-list section:first-child{grid-row:span 2}
+  .market-list section:first-child{grid-row:span 3}
   .market-list section:nth-child(2){border:0;margin:0}
   .market-list h2{margin-top:6px}
   nav footer{padding-block:8px}
@@ -203,8 +203,6 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
 .desktop footer span { display: block; padding: 0 12px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .desktop footer button { justify-content: flex-start; padding: 0 12px; width: 100%; height: 36px; border-radius: 8px }
 @media (max-height: 730px) {
-  .desktop .market-list button { min-height: 38px }
-  .desktop .market-list h2 { margin-block: 8px 4px }
   .desktop footer { padding-block: 6px }
 }
 
@@ -214,3 +212,61 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
 .map .named-asset small { font-size: min(14cqw, 19cqh, 15px); font-weight: 500 }
 .map .named-asset span { font-size: min(13.5cqw, 19cqh, 14px) }
 .map[data-view=aiChina] .named-asset small { font-size: min(17cqw, 19cqh, 15px) }
+
+.season-guide {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0 8px 8px;
+  padding: clamp(10px, 1.5vmin, 24px);
+  border-radius: 15px;
+  background: #f4f6fa;
+  color: #41536d;
+  display: grid;
+  --space: clamp(8px, 1.6vmin, 20px);
+  gap: var(--space);
+  grid-template-rows: auto minmax(min-content, 1fr);
+  font-size: clamp(13px, min(3.8vw, 1.95dvh), 21px);
+  line-height: 1.55;
+}
+.desktop .season-guide { grid-column: 2 }
+.seasons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space); grid-auto-rows: 1fr }
+.seasons section, .season-chart {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .5em;
+  padding: clamp(9px, 1.7vmin, 24px);
+  border-radius: 12px;
+}
+.seasons section { border: 1px solid #10244715; border-top: 4px solid }
+.season-guide h2 { margin: 0; font-size: 1.14em; text-align: center; line-height: 1.35 }
+.season-chart { background: white; text-align: center; color: #60738e }
+.season-chart h2 { font-size: 1.3em; color: #102447 }
+.season-chart p { font-size: .94em; text-wrap: balance }
+.season-chart button { position: relative; flex: 1; min-height: min(48vw, 32vh); color: #496282 }
+.season-chart img { position: absolute; width: 100%; height: 100%; object-fit: contain }
+.season-chart svg { position: absolute; top: 0; right: 0 }
+.curve-zoom { width: 100%; height: 100%; max-height: none; margin: auto; overflow: auto }
+.curve-zoom[open] { display: flex }
+.curve-zoom img { flex: none; display: block; width: max(100%, 810px); margin: auto }
+.curve-zoom button { position: fixed; right: 12px; top: max(12px,env(safe-area-inset-top)); width: 42px; height: 42px; border-radius: 50%; background: #102447; color: white }
+@media (orientation: portrait) {
+  .seasons section { justify-content: flex-start }
+}
+@media (orientation: landscape) {
+  .season-guide { font-size: clamp(13px, min(1.55vw, 2.35dvh), 22px); grid-template-columns: 42fr 58fr; grid-template-rows: minmax(min-content, 1fr) }
+  .seasons { grid-template-columns: 1fr }
+  .seasons h2 { text-align: left }
+  .season-chart button { min-height: 25vw }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .season-guide { font-size: 12px; line-height: 1.35; padding: 6px; gap: 6px }
+  .seasons { gap: 4px; grid-auto-rows: auto }
+  .seasons section { padding: 4px 8px; border-top-width: 2px; gap: 2px }
+  .season-chart { padding: 6px }
+}
+@media (max-height: 810px) {
+  .desktop .market-list button { min-height: 37px }
+  .desktop .market-list h2 { margin-block: 8px 4px }
+}
