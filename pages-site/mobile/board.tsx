@@ -50,7 +50,7 @@ const shortNames: Record<string, string> = {
 };
 
 function tileName(m: Asset, view: View) {
-  if (view === "global" || view === "usSelected" || view === "commodity" || view === "crypto7") {
+  if (view === "global" || view === "usSelected" || view === "aiIndustry" || view === "commodity" || view === "crypto7") {
     return shortNames[m.code] ?? m.name;
   }
   if (!namedCodes.has(m.code)) return;

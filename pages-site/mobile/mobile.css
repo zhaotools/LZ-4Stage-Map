@@ -214,6 +214,8 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
 .map .named-asset span { font-size: min(13.5cqw, 19cqh, 14px) }
 .map[data-view=usSelected] .named-asset small,
 .map[data-view=aiChina] .named-asset small,
+.map[data-view=aiIndustry] > div:nth-child(3) .named-asset small,
+.map[data-view=aiIndustry] > div:nth-child(4) .named-asset small,
 .map[data-view=chinaIndices] > div:nth-child(n+3) .named-asset small { font-size: min(17cqw, 19cqh, 15px) }
 
 .season-guide {
