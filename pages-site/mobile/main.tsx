@@ -8,6 +8,7 @@ import { startWeeklyRefresh, validateSnapshot } from "../../app/lib/weekly-refre
 import { Board, markets, marketOrder, sections, type Asset, type View } from "./board";
 import { ratioAssets } from "./ratios.mjs";
 import { SeasonGuide } from "./season-guide";
+import { checkRelease } from "./release.mjs";
 import "./mobile.css";
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
@@ -65,6 +66,28 @@ function App() {
     setCollapsed(!collapsed);
     try { localStorage.setItem(collapseKey, collapsed ? "0" : "1"); } catch { /* Private browsing */ }
   }
+
+  useEffect(() => {
+    const installed = (navigator as Navigator & { standalone?: boolean }).standalone
+      || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+    if (!installed) return;
+    const controller = new AbortController();
+    const check = () => {
+      if (!document.hidden && navigator.onLine) void checkRelease(controller.signal);
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("pageshow", check);
+    window.addEventListener("focus", check);
+    window.addEventListener("online", check);
+    return () => {
+      controller.abort();
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("pageshow", check);
+      window.removeEventListener("focus", check);
+      window.removeEventListener("online", check);
+    };
+  }, []);
 
   const [guide, setGuide] = useState(false);
   const [view, setView] = useState(initialView);

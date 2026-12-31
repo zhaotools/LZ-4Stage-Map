@@ -123,3 +123,13 @@ test("a request crossing a checkpoint does not consume the new checkpoint", asyn
   assert.equal(calls, 2);
   assert.equal(h.timer(), null);
 });
+
+test("installed map updates once per newer release and preserves the launch URL", async () => {
+  const { upgradeUrl } = await import("../pages-site/mobile/release.mjs");
+  const href = "https://example.org/LZ-4Stage-Map/mobile/?source=home#map";
+  const next = upgradeUrl(href, 100, 101);
+  assert.equal(next, href.replace("home", "home&appRelease=101"));
+  for (const version of [99, 100, 0, NaN, Infinity]) assert.equal(upgradeUrl(href, 100, version), undefined);
+  assert.equal(upgradeUrl(next, 100, 101), undefined);
+  assert.equal(upgradeUrl(next, 101, 102), next.replace("101", "102"));
+});
