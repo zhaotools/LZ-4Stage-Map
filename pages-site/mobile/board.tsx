@@ -40,7 +40,19 @@ function ticker(m: Asset) {
   return displayMeta[m.code]?.shortCode ?? (m.code.includes("-") ? m.shortCode : undefined) ?? m.code;
 }
 
-function tileName(m: Asset) {
+const shortNames: Record<string, string> = {
+  "GSPC.INDEX": "标普500", NDQ: "纳指100", SOXX: "半导体", VIX: "恐慌指数",
+  N225: "日经225", KOSPI: "韩国综合", STOXX50E: "欧元区50", US10Y: "10年美债",
+  RSP: "标普等权", IWM: "罗素2000",
+  XLF: "金融精选", XLE: "能源精选", XLV: "医疗精选", XLI: "工业精选", XLY: "可选消费",
+  DJP: "彭博商品", XAU: "黄金", XAG: "白银", HG: "铜", ALI: "铝",
+  NG: "天然气", ZC: "玉米", ZW: "小麦", ZS: "大豆",
+};
+
+function tileName(m: Asset, view: View) {
+  if (view === "global" || view === "usSelected" || view === "commodity" || view === "crypto7") {
+    return shortNames[m.code] ?? m.name;
+  }
   if (!namedCodes.has(m.code)) return;
   // Industry indices use a Chinese alias in the original map's code field.
   const alias = displayMeta[m.code]?.shortCode;
@@ -106,12 +118,12 @@ export function Board({ view, assets }: { view: View; assets: Asset[] }) {
       {layout.map((length, r) => {
         const offset = layout.slice(0,r).reduce((sum,n) => sum+n,0);
         return <div key={r}>{assets.slice(offset,offset+length).map((m,i) => {
-          const name = tileName(m);
+          const name = tileName(m, view);
           const code = ticker(m);
           return <button key={m.code} aria-pressed={index === offset+i} onClick={() => select(offset+i)}
             className={name ? "named-asset" : undefined}
             style={{background:color(m)}} aria-label={`${name ? code + " " : ""}${m.name} ${m.subStage ?? ""}`}>
-            <b className={m.code === "COPPER-GOLD" ? "long-pair" : undefined}>{code}</b>
+            <b className={m.code === "COPPER-GOLD" ? "long-pair" : name && code.length >= 7 ? "long-code" : undefined}>{code}</b>
             {name && <small>{name}</small>}
             <span>{m.cryptoFreshness === "unavailable" ? "待确认" : m.subStage + " · " + m.weeks + "周"}</span>
           </button>;
