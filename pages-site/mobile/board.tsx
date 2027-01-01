@@ -1,3 +1,4 @@
+import { hasWeeklyStageChange } from "../../app/lib/weekly-refresh.mjs";
 import { useEffect, useRef, useState } from "react";
 import { watchRows, watchItems } from "./watchlist.mjs";
 import type { MyScanAsset } from "../../app/lib/member-api";
@@ -172,9 +173,10 @@ export function Board(props: BoardProps) {
           const { asset: m, ticker: code } = tile;
           const name = view !== "watchlist" && m ? tileName(m, view)
             : m && tile.key.startsWith("MAP:") ? watchMetalNames[tile.key] ?? shortNames[m.code] ?? chineseAlias(m.code) ?? tile.name : tile.name;
-          return <button key={tile.key} aria-pressed={index === offset+i} onClick={() => select(offset+i)}
+          const changed = !tile.status && hasWeeklyStageChange(m);
+          return <button key={tile.key} data-stage-change={changed || undefined} aria-pressed={index === offset+i} onClick={() => select(offset+i)}
             className={name ? "named-asset" : undefined}
-            style={{background:m ? color(m) : "#64748b"}} aria-label={`${name ? code + " " : ""}${tile.name} ${tile.status || m?.subStage || ""}`}>
+            style={{background:m ? color(m) : "#64748b"}} aria-label={`${name ? code + " " : ""}${tile.name} ${tile.status || m?.subStage || ""}${changed ? "，本周主阶段变化" : ""}`}>
             <b className={m?.code === "COPPER-GOLD" ? "long-pair" : name && code.length >= 7 ? "long-code" : undefined}>{code}</b>
             {name && <small>{name}</small>}
             <span>{tile.status || !m ? tile.status : m.cryptoFreshness === "unavailable" ? "待确认" : m.subStage + " · " + m.weeks + "周"}</span>

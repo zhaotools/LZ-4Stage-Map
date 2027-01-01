@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { refreshWindow, newerSnapshot, validateSnapshot, startWeeklyRefresh } from "../app/lib/weekly-refresh.mjs";
+import { hasWeeklyStageChange, refreshWindow, newerSnapshot, validateSnapshot, startWeeklyRefresh } from "../app/lib/weekly-refresh.mjs";
 
 const time = (value) => Date.parse(value);
 const settle = () => new Promise((resolve) => setImmediate(resolve));
@@ -132,4 +132,22 @@ test("installed map updates once per newer release and preserves the launch URL"
   for (const version of [99, 100, 0, NaN, Infinity]) assert.equal(upgradeUrl(href, 100, version), undefined);
   assert.equal(upgradeUrl(next, 100, 101), undefined);
   assert.equal(upgradeUrl(next, 101, 102), next.replace("101", "102"));
+});
+
+test("change dot requires two consecutive confirmed weeks and expires at the next market refresh", () => {
+  const previous = { date: "2026-12-18", stage: 4 };
+  const latest = { date: "2026-12-24", stage: 2, weeks: 1 };
+  const asset = { stage: "S2", weeks: 1, stageAsOf: latest.date, weeklyChart: { points: [previous, latest] } };
+  const now = time("2027-01-02T12:19:59+08:00");
+  assert.equal(hasWeeklyStageChange(asset, now), true);
+  assert.equal(hasWeeklyStageChange(asset, now + 1000), false);
+  for (const changes of [{ weeks: 2 }, { cryptoFreshness: "pending" }, { stage: "S1" },
+    { weeklyChart: { points: [latest] } }, { weeklyChart: { points: [{ ...previous, stage: 2 }, latest] } },
+    { weeklyChart: { points: [{ ...previous, date: "2026-12-11" }, latest] } }]) {
+    assert.equal(hasWeeklyStageChange({ ...asset, ...changes }, now), false);
+  }
+  const crypto = { ...asset, region: "加密", stageAsOf: "2026-12-21",
+    weeklyChart: { points: [previous, { ...latest, date: "2026-12-21" }] } };
+  assert.equal(hasWeeklyStageChange(crypto, now + 1000), true);
+  assert.equal(hasWeeklyStageChange(crypto, time("2027-01-04T10:20:00+08:00")), false);
 });

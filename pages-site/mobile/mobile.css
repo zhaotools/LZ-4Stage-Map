@@ -366,3 +366,11 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
   .app>header .industry-tabs button { font-size: 13px; padding-inline: 5px }
   .industry-tabs small { display: none }
 }
+
+.map button[data-stage-change]::before {
+  content: ""; position: absolute; top: 7px; right: 7px;
+  width: 6px; height: 6px; border-radius: 50%; background: white; pointer-events: none;
+}
+@media (min-width: 560px) and (min-height: 480px), (horizontal-viewport-segments: 2) {
+  .map button[data-stage-change]::before { width: 8px; height: 8px; top: 8px; right: 8px }
+}
