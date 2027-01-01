@@ -48,7 +48,7 @@ function initialView(): View {
   catch { return "global"; }
 }
 
-const desktopQuery = window.matchMedia("(min-width: 1200px) and (hover: hover) and (pointer: fine)");
+const desktopQuery = window.matchMedia("(min-width: 1200px) and (hover: hover) and (pointer: fine) and (not (horizontal-viewport-segments: 2))");
 const collapseKey = "lz-mobile-nav-collapsed";
 
 function App() {

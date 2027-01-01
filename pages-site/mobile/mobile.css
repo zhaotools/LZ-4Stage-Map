@@ -232,8 +232,29 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
 .trend-plot text { font-family: inherit; font-variant-numeric: tabular-nums }
 .trend-empty { margin: auto; color: #60738e }
 
+/* Use the hinge when exposed, otherwise split compact, book-shaped viewports evenly. */
+@media (horizontal-viewport-segments: 2),
+       (min-width: 560px) and (max-width: 1000px) and (min-height: 480px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 19/10),
+       (min-width: 560px) and (max-width: 699px) and (orientation: portrait) {
+  .board {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 14px;
+  }
+}
+@media (horizontal-viewport-segments: 2) {
+  .board {
+    /* Segment coordinates include the safe area and the board's outer gutters. */
+    grid-template-columns: calc(env(viewport-segment-right 0 0, 50vw) - env(safe-area-inset-left) - 15px) minmax(0, 1fr);
+    column-gap: calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw) + 14px);
+  }
+}
+
 /* Keep both cards visible whenever there is room for the plot and details. */
-@media (min-width: 700px) and (min-height: 540px), (orientation: portrait) and (min-width: 600px) {
+@media (min-width: 700px) and (min-height: 540px), (orientation: portrait) and (min-width: 600px),
+       (horizontal-viewport-segments: 2),
+       (min-width: 560px) and (max-width: 1000px) and (min-height: 480px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 19/10),
+       (min-width: 560px) and (max-width: 699px) and (orientation: portrait) {
   .card-rail {
     display: grid;
     grid-template-rows: minmax(226px, 44fr) minmax(0, 56fr);
@@ -245,6 +266,7 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
   .card-rail .detail { padding-inline: clamp(12px, 1.45vw, 32px) }
   .trend { padding-block: clamp(7px, 3cqh, 18px); font-size: clamp(11px, min(3.7cqw, 5cqh), 19px) }
   .info {
+    animation: none;
     --text: clamp(12px, min(4cqw, 5.35cqh), 22px);
     padding-block: clamp(6px, 3cqh, 20px);
     gap: 1.5cqh;
@@ -263,7 +285,14 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
   dl div { font-size: 1em; min-height: 12cqh }
   dt { white-space: nowrap }
 
-  @media (orientation: portrait) {
+  @media (max-height: 570px) {
+    .card-rail { grid-template-rows: minmax(195px, 48fr) minmax(0, 52fr) }
+    .info { padding-block: 5px; gap: 2px }
+    .summary { padding-block: 5px }
+    .trend { padding-block: 5px; gap: 3px }
+  }
+
+  @media (orientation: portrait) and (not (horizontal-viewport-segments: 2)) and (min-width: 700px) and ((aspect-ratio < 4/5) or (width > 1000px)) {
     .board { grid-template-rows: minmax(0, 42fr) minmax(365px, 58fr) }
     .card-rail { grid-template-rows: minmax(158px, 38fr) minmax(0, 62fr) }
     .info {
