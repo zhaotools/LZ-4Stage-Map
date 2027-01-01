@@ -192,7 +192,7 @@ function App() {
             setGuide(false);
             setView(m.key);
           }}>
-            {m.name}
+            {m.menuName ?? m.name}
             {!desktop && <>{!guide && m.key === view && <Check size={16}/>}<small>{m.key === view ? data.assets.length : marketOrder[m.key].length}</small></>}
           </button>)}
         </section>)}

@@ -15,14 +15,14 @@ export const marketOrder = {
   aiChina: chinaAiGroups.flatMap(group => group.codes),
 };
 export type View = keyof typeof marketOrder;
-export const sections: { title: string; items: { key: View; name: string }[] }[] = [
+export const sections: { title: string; items: { key: View; name: string; menuName?: string }[] }[] = [
   { title: "市场地图", items: [
     {key:"global", name:"全球市场"}, {key:"usSelected", name:"美股市场"},
     {key:"chinaIndices", name:"A股市场"}, {key:"hkSelected", name:"港股市场"},
     {key:"commodity", name:"商品市场"}, {key:"crypto7", name:"加密市场"},
   ] },
   { title: "AI 产业地图", items: [
-    {key:"aiIndustry", name:"美股 AI 产业"}, {key:"aiChina", name:"中国 AI 产业"},
+    {key:"aiIndustry", name:"美股 AI 产业", menuName:"美股 AI"}, {key:"aiChina", name:"中国 AI 产业", menuName:"中国 AI"},
   ] },
   { title: "跨市场地图", items: [
     {key:"crossMarket", name:"资产轮动"},

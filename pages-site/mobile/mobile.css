@@ -38,7 +38,7 @@ dialog::backdrop{background:#05142e99}
 nav{height:100%;display:flex;flex-direction:column;overflow:auto;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
 nav header{color:inherit;padding:0 10px;border-bottom:1px solid #e8edf4}
 .market-list{overflow-y:auto;overscroll-behavior:contain;flex:1}
-.market-list h2{font-size:13px;color:#60738e;margin:14px 10px 5px}
+.market-list h2{font-size:13px;color:#60738e;margin:10px 10px 4px}
 .market-list section+section{border-top:1px solid #e8edf4;margin-top:7px}
 .map[data-view=crossMarket] b{font-size:clamp(11px,min(14cqw,4.8cqh),20px)}
 @media(orientation:landscape) and (max-height:500px){
@@ -96,19 +96,19 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
 .loading-market { grid-column: 2; display: grid; place-items: center }
 .desktop nav {
   grid-row: 1 / -1;
-  width: 160px;
+  width: 144px;
   padding: 0 8px;
   background: #102447;
   border-right: 1px solid #ffffff1a;
 }
 @media (min-width: 1440px) {
-  .desktop nav { width: 180px }
+  .desktop nav { width: 152px }
 }
-.desktop nav header { min-height: 48px; padding: 0 2px 0 12px; border: 0; font-size: 18px }
+.desktop nav header { min-height: 48px; padding: 0 2px 0 8px; border: 0; font-size: 18px }
 .desktop header button { min-width: 32px; min-height: 34px; border-radius: 8px; color: #bfd1eb }
-.desktop .market-list section+section { border-color: #ffffff1a; margin-top: 10px }
-.desktop .market-list h2 { color: #9fb6d6; font-weight: 600; margin: 14px 12px 6px }
-.desktop .market-list button { font-size: 16px; padding: 0 12px; min-height: 44px; border-radius: 8px }
+.desktop .market-list section+section { border-color: #ffffff1a; margin-top: 7px }
+.desktop .market-list h2 { color: #9fb6d6; font-weight: 600; margin: 10px 10px 4px }
+.desktop .market-list button { font-size: 16px; padding: 0 10px; min-height: 40px; border-radius: 8px }
 .desktop :is(nav,header) button:hover { background: #ffffff12; color: white }
 .desktop .market-list [aria-current=true] { color: white; background: #699fff47 }
 .desktop footer { display: block; border-top: 1px solid #ffffff1a; color: #bfd1eb; padding: 12px 0; font-size: 14px }
@@ -184,7 +184,7 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
   .season-chart { padding: 6px }
 }
 @media (max-height: 810px) {
-  .desktop .market-list button { min-height: 37px }
+  .desktop .market-list button { min-height: 35px }
   .desktop .market-list h2 { margin-block: 8px 4px }
 }
 
