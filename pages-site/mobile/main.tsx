@@ -223,7 +223,8 @@ function App() {
             setView(m.key);
           }}>
             {m.menuName ?? m.name}
-            {!desktop && <>{!guide && m.key === view && <Check size={16}/>}<small>{m.key === view ? data.assets.length : marketOrder[m.key].length}</small></>}
+            {!desktop && !guide && m.key === view && <Check size={16}/>}
+            <small>{m.key === data.view ? data.assets.length : marketOrder[m.key].length}</small>
           </button>)}
         </section>)}
         <section aria-label="个人中心">
