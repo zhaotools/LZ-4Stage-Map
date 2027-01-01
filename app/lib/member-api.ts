@@ -1,7 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "./supabase";
-import { resolveMapIndexLookup } from "./index-scan.mjs";
+import { resolveMapIndexLookup, watchlistLabel } from "./index-scan.mjs";
 import { tradingViewSymbolFor } from "./tradingview-link.mjs";
 
 export type MemberView = "crypto7" | "commodity" | "usSelected" | "aiIndustry" | "aiChina" | "aiComparison" | "chinaIndices" | "hkSelected" | "crossMarket";
@@ -267,7 +267,7 @@ export async function getMyScanCount(): Promise<number> {
 export async function getMyScanAssets(): Promise<MyScanAsset[]> {
   const { data, error } = await requireClient().rpc("get_my_scan_assets");
   if (error) throw error;
-  return Array.isArray(data) ? data as MyScanAsset[] : [];
+  return Array.isArray(data) ? data.map((item: MyScanAsset) => ({ ...item, ...watchlistLabel(item) })) : [];
 }
 
 async function functionErrorMessage(error: unknown, data: unknown) {
@@ -295,9 +295,8 @@ export async function lookupMyScanAsset(region: MyScanRegion, code: string): Pro
       assetKey: index.assetKey,
       region: market.region,
       code: market.code,
-      displayCode: index.displayCode,
+      ...watchlistLabel({ ...index, name: market.name }),
       providerSymbol: market.providerSymbol,
-      name: market.name,
       exchange: market.exchange,
       assetType: "equity",
       primaryProvider: "会员市场地图",
@@ -311,7 +310,7 @@ export async function lookupMyScanAsset(region: MyScanRegion, code: string): Pro
   });
   if (error || data?.error) throw new Error(await functionErrorMessage(error, data));
   if (!data?.asset) throw new Error("资产代码查询没有返回结果");
-  return data.asset as MyScanLookupAsset;
+  return { ...data.asset, ...watchlistLabel(data.asset) } as MyScanLookupAsset;
 }
 
 export async function addMyScanAsset(assetKey: string) {

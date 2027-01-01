@@ -44,6 +44,7 @@ function ticker(m: Asset) {
   return displayMeta[m.code]?.shortCode ?? (m.code.includes("-") ? m.shortCode : undefined) ?? m.code;
 }
 
+const watchMetalNames: Record<string, string> = { "MAP:XAU": "黄金期货", "MAP:XAG": "白银期货" };
 const shortNames: Record<string, string> = {
   "GSPC.INDEX": "标普500", NDQ: "纳指100", SOXX: "半导体", VIX: "恐慌指数",
   N225: "日经225", KOSPI: "韩国综合", STOXX50E: "欧元区50", US10Y: "10年美债",
@@ -167,7 +168,7 @@ export function Board(props: BoardProps) {
         return <div key={r}>{tiles.slice(offset,offset+length).map((tile,i) => {
           const { asset: m, ticker: code } = tile;
           const name = view !== "watchlist" && m ? tileName(m, view)
-            : m && tile.key.startsWith("MAP:") ? shortNames[m.code] ?? chineseAlias(m.code) ?? tile.name : tile.name;
+            : m && tile.key.startsWith("MAP:") ? watchMetalNames[tile.key] ?? shortNames[m.code] ?? chineseAlias(m.code) ?? tile.name : tile.name;
           return <button key={tile.key} aria-pressed={index === offset+i} onClick={() => select(offset+i)}
             className={name ? "named-asset" : undefined}
             style={{background:m ? color(m) : "#64748b"}} aria-label={`${name ? code + " " : ""}${tile.name} ${tile.status || m?.subStage || ""}`}>

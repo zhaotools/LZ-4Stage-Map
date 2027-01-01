@@ -16,13 +16,13 @@ export function resolveMapIndexLookup(region, input) {
   if (!viewKey) return null;
   const raw = String(input || "").trim().toUpperCase().replace(/\s+/g, "");
   if (!raw) return null;
-  // GOLD remains a NYSE stock. Commodity aliases must share one watchlist key.
+  // Bare GOLD matches the commodity map. NYSE:GOLD goes to the stock lookup.
   if (region === "美股") {
     if (["SILVER", "XAG", "白银", "SI=F", "COMEX:SI1!"].includes(raw)) {
       return { viewKey: "commodity", code: "XAG", assetKey: "MAP:XAG", displayCode: "SILVER" };
     }
-    if (["XAU", "黄金", "GC=F", "COMEX:GC1!"].includes(raw)) {
-      return { viewKey: "commodity", code: "XAU", assetKey: "MAP:XAU", displayCode: "XAU" };
+    if (["GOLD", "XAU", "黄金", "黄金期货", "GC=F", "GC1!", "COMEX:GC1!"].includes(raw)) {
+      return { viewKey: "commodity", code: "XAU", assetKey: "MAP:XAU", displayCode: "GOLD" };
     }
   }
   let code;
@@ -50,7 +50,7 @@ export function indexCodeOptionsFor(region) {
   const codes = INDEX_CODES[VIEW_BY_REGION[region]];
   if (!codes) return [];
   const options = [...codes].map((code) => resolveMapIndexLookup(region, code).displayCode);
-  if (region === "美股") options.push("SILVER", "XAU");
+  if (region === "美股") options.push("GOLD", "SILVER");
   return options;
 }
 
@@ -63,4 +63,14 @@ export function matchS2ScanRules(market) {
   if (market.subStage === "S2A") matches.push("s2aEntry");
   if (market.stage === "S2" && Number.isFinite(market.weeks) && market.weeks <= 4) matches.push("s2Early");
   return matches;
+}
+
+// Both clients consume these labels. Keep identity and price series tied to assetKey.
+export function watchlistLabel(asset) {
+  switch (asset.assetKey) {
+    case "MAP:XAU": return { displayCode: "GOLD", name: "黄金（COMEX 连续期货）" };
+    case "MAP:XAG": return { displayCode: "SILVER", name: "白银（COMEX 连续期货）" };
+    case "US:GOLD": return { displayCode: "NYSE:GOLD", name: asset.name };
+    default: return { displayCode: asset.displayCode, name: asset.name };
+  }
 }
