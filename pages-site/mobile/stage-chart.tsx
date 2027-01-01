@@ -15,8 +15,8 @@ const price = (n: number) => Math.abs(n) < 1 ? Number(n.toPrecision(4)).toString
   : n.toFixed(Math.abs(n) >= 100000 ? 0 : Math.abs(n) >= 10 ? 2 : 3);
 const monthDay = (s: string) => s.slice(5, 10).replace("-", "/");
 
-function Plot({ points, dates, candles, active, select }: {
-  points: Week[]; dates: string[]; candles: boolean; active: number; select: (i: number) => void;
+function Plot({ points, dates, candles, valueLabel, active, select }: {
+  points: Week[]; dates: string[]; candles: boolean; valueLabel: string; active: number; select: (i: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [{ width, height }, resize] = useState({ width: 0, height: 0 });
@@ -31,7 +31,9 @@ function Plot({ points, dates, candles, active, select }: {
   const lo = Math.min(...points.flatMap(p => [p.low ?? p.close, p.ma]));
   const hi = Math.max(...points.flatMap(p => [p.high ?? p.close, p.ma]));
   const range = hi - lo || 1;
-  const axis = font * (Math.max(price(hi).length, price(lo).length, 6) * .65 + .65);
+  // Reserve a fixed gutter across selections, including prices with more decimals.
+  const digits = Math.max(6, price(hi).length, price(lo).length, ...points.map(p => price(p.close).length));
+  const axis = font * (digits * .67 + 1.15);
   const w = width - axis, h = height - 2 * font;
   const step = w / points.length;
   const x = (i: number) => (i + .5) * step;
@@ -41,6 +43,8 @@ function Plot({ points, dates, candles, active, select }: {
   const y = (v: number) => pad + (hi - v) / range * (h - 2 * pad);
   const runs = points.flatMap((p,i) => !i || p.stage !== points[i-1].stage ? [i] : []);
   const selected = points[active];
+  const closeY = y(selected.close);
+  const tagHeight = 1.7 * font;
   const changes = runs.filter(i => i > 0 || points[i].weeks === 1);
   // Reserve opposite lanes for neighbouring transitions. A tap prioritizes a crowded marker.
   const labels: {i: number; left: number; top: number}[] = [];
@@ -56,7 +60,7 @@ function Plot({ points, dates, candles, active, select }: {
   const ticks = Math.min(points.length, Math.max(2, Math.floor(w/(font*5))));
   return <div className="trend-plot" ref={ref} role="slider" tabIndex={0} aria-label="选择已收盘周线"
     aria-valuemin={1} aria-valuemax={points.length} aria-valuenow={active+1}
-    aria-valuetext={`${dates[active]} S${selected.stage} 收盘 ${price(selected.close)}`}
+    aria-valuetext={`${dates[active]} S${selected.stage} ${valueLabel} ${price(selected.close)}`}
     onKeyDown={e => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
@@ -75,7 +79,8 @@ function Plot({ points, dates, candles, active, select }: {
         const v = hi - range*i/(tickCount-1);
         return <g key={i}>
           <path d={`M0 ${y(v)}H${w}`} stroke="#10244720" strokeDasharray="3 3"/>
-          <text x={width-1} y={y(v)+font*.34} textAnchor="end">{price(v)}</text>
+          {Math.abs(y(v) - closeY) > tagHeight / 2 + font * .75 &&
+            <text x={width-1} y={y(v)+font*.34} textAnchor="end">{price(v)}</text>}
         </g>;
       })}
       {candles ? points.map((p,i) => {
@@ -89,6 +94,7 @@ function Plot({ points, dates, candles, active, select }: {
       }) : <polyline points={path("close")} fill="none" stroke="#183959" strokeWidth={2} strokeLinejoin="round"/>}
       <polyline points={path("ma")} fill="none" stroke="var(--ma30-color)" strokeWidth={2} strokeLinejoin="round"/>
       <line x1={x(active)} x2={x(active)} y1={0} y2={h} stroke="#10244788" strokeDasharray="3 3"/>
+      <line x1={x(active)} x2={w+3} y1={closeY} y2={closeY} stroke="#10244780" strokeDasharray="3 3"/>
       {labels.map(({i,left,top}) => {
         const p = points[i];
         return <g key={i} fill={palette(p).color}>
@@ -102,6 +108,11 @@ function Plot({ points, dates, candles, active, select }: {
       })}
       {changes.map(i => <circle key={i} cx={x(i)} cy={y(points[i].close)} r={3.2} fill={palette(points[i]).color} stroke="white"/>)}
       <circle cx={x(active)} cy={y(selected.close)} r={4} fill="#102447" stroke="white" strokeWidth={1.5}/>
+      <g className="close-tag" transform={`translate(${w+3} ${closeY})`}>
+        <title>{valueLabel} {price(selected.close)}</title>
+        <rect width={axis-3} y={-tagHeight/2} height={tagHeight} rx={font*.33} fill="#102447"/>
+        <text x={(axis-3)/2} y={font*.34} textAnchor="middle" fontWeight={600} fill="white">{price(selected.close)}</text>
+      </g>
       {Array.from({length:ticks},(_,i) => {
         const j = Math.round(i*(points.length-1)/Math.max(1,ticks-1));
         return <text key={i} x={clamp(x(j),font*1.45,w-font*1.45)} y={height-3} textAnchor="middle">{monthDay(dates[j])}</text>;
@@ -129,9 +140,8 @@ export function StageChart({asset, code}: {asset: Asset; code: string}) {
     </div>
     <div className="trend-data" aria-live="polite">
       <span>{dates[i].slice(0,16)} · S{p.stage} {p.weeks === 1 ? "确认" : "第"+p.weeks+"周"}</span>
-      <b>{label} {price(p.close)}</b>
     </div>
-    <Plot points={points} dates={dates} candles={chart.kind === "candles"} active={i}
+    <Plot valueLabel={label} points={points} dates={dates} candles={chart.kind === "candles"} active={i}
       select={j => choose(j === i ? undefined : points[j].date)} />
     <div className="trend-legend">
       <span>30周均线 {price(p.ma)}</span>

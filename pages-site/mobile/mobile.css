@@ -292,7 +292,6 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
 .trend-title span { color: #60738e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .trend-title b { white-space: nowrap; margin-left: auto; padding: .35em .6em; border-radius: 8px }
 .trend-data { font-variant-numeric: tabular-nums; justify-content: space-between; color: #536780; min-height: 1.6em; flex-wrap: wrap; gap: 2px }
-.trend-data b { color: #102447; font-size: 1.15em }
 .trend-legend { color: #60738e; font-size: .94em; justify-content: space-between }
 .trend-legend span:first-child::before { content: ""; display: inline-block; width: 1.4em; vertical-align: middle; margin-right: .35em; border-top: 2px solid var(--ma30-color) }
 .trend-plot { position: relative; flex: 1; min-height: 120px; cursor: crosshair }
