@@ -973,12 +973,29 @@ export default function Home() {
     }
   };
 
-  const loadMyScan = async (force = false) => {
+  const loadMyScan = async (force = false, userId = memberProfile?.user_id) => {
     if (myScanLoaded && !force) return myScanAssets;
     setLoadingMemberView("myScan");
     setMyScanLoadError(null);
     try {
-      const assets = applyLocalMyScanOrder(await getMyScanAssets(), memberProfile?.user_id);
+      const cloud = await getMyScanAssets();
+      let assets = cloud;
+      // Older clients could only save a reorder in this browser. Import it once
+      // when the server is still in creation order, never over a custom order.
+      const local = applyLocalMyScanOrder(cloud, userId);
+      if (userId && local !== cloud && cloud.length) {
+        const chronological = cloud.every((item, i) => !i ||
+          Date.parse(cloud[i - 1].createdAt) <= Date.parse(item.createdAt));
+        try {
+          if (chronological && local.some((item, i) => item !== cloud[i])) {
+            const session = await getMemberSession();
+            if (session?.user.id !== userId) return null;
+            await reorderMyScanAssets(local.map(item => item.assetKey));
+            assets = local;
+          }
+          window.localStorage.removeItem(myScanOrderStorageKey(userId));
+        } catch { /* Keep the saved order for a later retry. */ }
+      }
       setMyScanAssets(assets);
       setMyScanLoaded(true);
       return assets;
@@ -1077,7 +1094,7 @@ export default function Home() {
         : pendingView === "stockRadar"
           ? await loadStockRadar()
           : pendingView === "myScan"
-            ? await loadMyScan()
+            ? await loadMyScan(true, profile.user_id)
           : await loadMemberView(pendingView);
       if (!snapshot) {
         setMemberDialog("dataError");

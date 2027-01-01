@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { watchRows, watchItems } from "./watchlist.mjs";
+import type { MyScanAsset } from "../../app/lib/member-api";
 import { ratioRows } from "./ratios.mjs";
 import { ChevronRight } from "lucide-react";
 import { StageChart, type WeeklyChart } from "./stage-chart";
@@ -57,8 +59,12 @@ function tileName(m: Asset, view: View) {
   }
   if (!namedCodes.has(m.code)) return;
   // Industry indices use a Chinese alias in the original map's code field.
-  const alias = displayMeta[m.code]?.shortCode;
-  return alias && /[一-鿿]/.test(alias) ? alias : m.name;
+  return chineseAlias(m.code) ?? m.name;
+}
+
+function chineseAlias(code: string) {
+  const alias = displayMeta[code]?.shortCode;
+  return alias && /[一-鿿]/.test(alias) ? alias : undefined;
 }
 const color = (m: Asset) => m.cryptoFreshness === "unavailable" ? "#75839b" : STAGE_PRESENTATION[m.stage].color;
 const rows: Record<Exclude<View, "crossMarket">, number[]> = {
@@ -66,12 +72,12 @@ const rows: Record<Exclude<View, "crossMarket">, number[]> = {
   global: [4,4,3,4,2], usSelected: [5,3,3,5,4,2], chinaIndices: [4,4,5,5],
   hkSelected: [3,3,3,4,4], commodity: [3,3,4], crypto7: [4,4],
 };
-function Details({ asset: m }: { asset: Asset }) {
+function Details({ asset: m, code, status }: { asset: Asset; code: string; status: string }) {
   const pending = m.cryptoFreshness === "pending";
   const progress = m.observation?.match(/\b\d+\/\d+\b/)?.[0];
   const observed = m.observationStage === "UNCONFIRMED" ? "方向未确认" : m.observationStage;
   return <div className="info" key={m.code} aria-live="polite">
-    <div className="identity"><div><h1>{ticker(m)}</h1><p>{m.name}</p></div>
+    <div className="identity"><div><h1>{code}</h1><p>{m.name}</p></div>
       <span>{m.region === "大宗·宏观" ? "宏观" : m.region}</span></div>
     {m.cryptoFreshness === "unavailable" ? <p>等待完整周线，暂时无法确认阶段。</p> : <>
       <div className="summary" style={{ background: STAGE_PRESENTATION[m.stage].background }}>
@@ -84,26 +90,37 @@ function Details({ asset: m }: { asset: Asset }) {
         <div><dt>30 周均线</dt><dd style={{ color: m.momentum > 0 ? "#147444" : m.momentum < 0 ? "#be3643" : undefined }}>
           {m.momentum > 0 ? "上升" : m.momentum < 0 ? "下降" : "持平"} · 近 5 周 {m.momentum.toFixed(2)}%</dd></div>
       </dl>
-      <small>{pending && "待更新 · "}数据截至 {confirmationDateFor(m)}</small>
+      <small>{status ? status+" · " : pending && "待更新 · "}数据截至 {confirmationDateFor(m)}</small>
     </>}
   </div>;
 }
 
-export function Board({ view, assets }: { view: View; assets: Asset[] }) {
-  const storage = "lz-mobile-asset-" + view;
-  const layout = view === "crossMarket" ? ratioRows(assets) : rows[view];
+type Tile = {
+  key: string; ticker: string; name: string; region: string; status: string; asset: Asset | null;
+};
+type BoardProps = { view: View; assets: Asset[] } | { view: "watchlist"; entries: MyScanAsset[]; userId: string };
+
+export function Board(props: BoardProps) {
+  const { view } = props;
+  const storage = "lz-mobile-asset-" + view + (props.view === "watchlist" ? "-" + props.userId : "");
+  const layout = props.view === "watchlist" ? watchRows(props.entries.length)
+    : props.view === "crossMarket" ? ratioRows(props.assets) : rows[props.view];
+  const tiles: Tile[] = props.view === "watchlist" ? watchItems(props.entries)
+    : props.assets.map(asset => ({ key: asset.code, ticker: ticker(asset), name: asset.name, region: asset.region, status: "", asset }));
   const [selectedCode, setSelectedCode] = useState(() => {
     try { return localStorage.getItem(storage); }
     catch { return null; }
   });
-  const index = Math.max(0, assets.findIndex(m => m.code === selectedCode));
-  const select = (i: number) => setSelectedCode(assets[i].code);
+  const index = Math.max(0, tiles.findIndex(m => m.key === selectedCode));
+  const selected = tiles[index];
+  const select = (i: number) => setSelectedCode(tiles[i].key);
   const start = useRef<{x:number; y:number} | null>(null);
   const swipe = useRef(false);
-  const move = (step: number) => select((index + step + assets.length) % assets.length);
+  const move = (step: number) => select((index + step + tiles.length) % tiles.length);
   useEffect(() => {
-    try { localStorage.setItem(storage, assets[index].code); } catch { /* No storage */ }
-  }, [index, assets, storage]);
+    if (selectedCode !== selected.key) setSelectedCode(selected.key);
+    try { localStorage.setItem(storage, selected.key); } catch { /* No storage */ }
+  }, [selectedCode, selected.key, storage]);
   const rail = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = rail.current!;
@@ -131,7 +148,7 @@ export function Board({ view, assets }: { view: View; assets: Asset[] }) {
     el.scrollTo({ left: chart ? el.clientWidth : 0, top: chart ? el.clientHeight : 0,
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
-  const selected = assets[index];
+
   return <div className="board">
     <section aria-label="趋势地图" className="map" data-view={view} onPointerDown={e => {
       swipe.current = false;
@@ -147,28 +164,31 @@ export function Board({ view, assets }: { view: View; assets: Asset[] }) {
     }} onClickCapture={e => { if (swipe.current && e.detail) { e.stopPropagation(); swipe.current = false; } }}>
       {layout.map((length, r) => {
         const offset = layout.slice(0,r).reduce((sum,n) => sum+n,0);
-        return <div key={r}>{assets.slice(offset,offset+length).map((m,i) => {
-          const name = tileName(m, view);
-          const code = ticker(m);
-          return <button key={m.code} aria-pressed={index === offset+i} onClick={() => select(offset+i)}
+        return <div key={r}>{tiles.slice(offset,offset+length).map((tile,i) => {
+          const { asset: m, ticker: code } = tile;
+          const name = view !== "watchlist" && m ? tileName(m, view)
+            : m && tile.key.startsWith("MAP:") ? shortNames[m.code] ?? chineseAlias(m.code) ?? tile.name : tile.name;
+          return <button key={tile.key} aria-pressed={index === offset+i} onClick={() => select(offset+i)}
             className={name ? "named-asset" : undefined}
-            style={{background:color(m)}} aria-label={`${name ? code + " " : ""}${m.name} ${m.subStage ?? ""}`}>
-            <b className={m.code === "COPPER-GOLD" ? "long-pair" : name && code.length >= 7 ? "long-code" : undefined}>{code}</b>
+            style={{background:m ? color(m) : "#64748b"}} aria-label={`${name ? code + " " : ""}${tile.name} ${tile.status || m?.subStage || ""}`}>
+            <b className={m?.code === "COPPER-GOLD" ? "long-pair" : name && code.length >= 7 ? "long-code" : undefined}>{code}</b>
             {name && <small>{name}</small>}
-            <span>{m.cryptoFreshness === "unavailable" ? "待确认" : m.subStage + " · " + m.weeks + "周"}</span>
+            <span>{tile.status || !m ? tile.status : m.cryptoFreshness === "unavailable" ? "待确认" : m.subStage + " · " + m.weeks + "周"}</span>
           </button>;
         })}</div>;
       })}
     </section>
     <div className="card-rail" ref={rail}>
       <section className="detail" aria-label="阶段详情">
-        <Details asset={selected}/>
+        {selected.asset ? <Details asset={selected.asset} code={selected.ticker} status={selected.status}/> :
+          <div className="trend-empty">{selected.ticker} · {selected.name} · {selected.status}</div>}
         <button className="card-switch" onClick={() => switchCard(true)} aria-label="查看阶段走势">
           <i/><i/>阶段走势<ChevronRight/>
         </button>
       </section>
       <section className="detail chart-card" aria-label="阶段走势">
-        <StageChart key={selected.code} asset={selected} code={ticker(selected)} />
+        {selected.asset ? <StageChart key={selected.key} asset={selected.asset} code={selected.ticker} /> :
+          <p className="trend-empty">{selected.ticker} · 暂无已确认的历史走势</p>}
         <button className="card-switch back" onClick={() => switchCard(false)} aria-label="返回阶段详情">
           <ChevronRight/>阶段详情<i/><i/>
         </button>

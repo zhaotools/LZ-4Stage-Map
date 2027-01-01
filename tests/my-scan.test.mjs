@@ -1,3 +1,4 @@
+import { watchRows, watchItems } from "../pages-site/mobile/watchlist.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -86,4 +87,36 @@ test("My Scan stage colors match the main map", () => {
     assert.ok(component.includes(`${stage}: STAGE_PRESENTATION.${stage}.season`));
     assert.ok(css.includes(`.my-scan-card.stage-${stage.toLowerCase()} { --my-stage: ${color}; }`));
   }
+});
+
+test("watchlist balances all supported sizes without dropping a tile", () => {
+  assert.deepEqual(watchRows(0), []);
+  for (let count = 1; count <= 20; count++) {
+    const rows = watchRows(count);
+    assert.equal(rows.reduce((sum, n) => sum + n, 0), count);
+    assert.ok(Math.max(...rows) <= 4 && Math.min(...rows) >= 1);
+    assert.ok(Math.max(...rows) - Math.min(...rows) <= 1);
+  }
+  assert.deepEqual(watchRows(17), [4,4,3,3,3]);
+  assert.deepEqual(watchRows(20), [4,4,4,4,4]);
+});
+
+test("watchlist preserves server order, duplicate display symbols, latest bars and unavailable entries", () => {
+  const result = { stage:"S2", weeks:3, momentum:0, stageAsOf:"2026-12-25", weeklyChart:{ points:[{stage:2}] } };
+  const items = watchItems([
+    { assetKey:"US:BTC", displayCode:"BTC", scanStatus:"fresh", result },
+    { assetKey:"CRYPTO:BTC", displayCode:"BTC", scanStatus:"pending", result:null },
+    { assetKey:"MAP:XAU", displayCode:"XAU", scanStatus:"error", result },
+    { assetKey:"US:A", scanStatus:"error", result:null },
+  ]);
+  assert.deepEqual(items.map(t => t.key), ["US:BTC","CRYPTO:BTC","MAP:XAU","US:A"]);
+  assert.equal(items[0].asset.weeklyChart, result.weeklyChart);
+  assert.equal(items[1].asset, null);
+  assert.deepEqual(items.map(t => t.status), ["","计算中","上期数据","暂不可用"]);
+});
+
+test("US stock nicknames do not leak into other markets", () => {
+  const entries = watchItems(["US:NVDA","CRYPTO:NVDA"].map(assetKey =>
+    ({ assetKey, displayCode: "NVDA", name: "NVDA", scanStatus: "pending" })));
+  assert.deepEqual(entries.map(tile => tile.name), ["英伟达", "NVDA"]);
 });

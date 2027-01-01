@@ -258,6 +258,12 @@ export async function getStockRadarSnapshot<TMarket>(signal?: AbortSignal): Prom
   return data.payload as StockRadarSnapshot<TMarket>;
 }
 
+export async function getMyScanCount(): Promise<number> {
+  const { data, error } = await requireClient().rpc("get_my_scan_count");
+  if (error) throw error;
+  return data;
+}
+
 export async function getMyScanAssets(): Promise<MyScanAsset[]> {
   const { data, error } = await requireClient().rpc("get_my_scan_assets");
   if (error) throw error;

@@ -426,7 +426,7 @@ test("phone map covers the six markets, both AI baskets and all relative pairs",
       ?? JSON.parse(layoutSource.match(list)[1]);
     if (view === "crossMarket") {
       assert.deepEqual(codes, pairs);
-      assert.match(board, /ratioRows\(assets\)/);
+      assert.match(board, /ratioRows\(props\.assets\)/);
       continue;
     }
     if (baskets[view]) assert.equal(codes.length, 20);
@@ -439,7 +439,7 @@ test("phone map covers the six markets, both AI baskets and all relative pairs",
 test("mobile handbook uses all four seasons and the same curve as the website", async () => {
   const mobile = await readFile(new URL("../pages-site/mobile/main.tsx", import.meta.url), "utf8");
   const guide = await readFile(new URL("../pages-site/mobile/season-guide.tsx", import.meta.url), "utf8");
-  assert.match(mobile, /用户手册[\s\S]*四季框架/);
+  assert.match(mobile, /个人中心[\s\S]*我的自选[\s\S]*四季框架/);
   assert.match(mobile, /guide \? <SeasonGuide/);
   for (const stage of Object.keys(STAGE_PRESENTATION)) assert.ok(guide.includes(stage + ":"));
   assert.ok(guide.includes("lz-4stage-substages.png") && pageSource.includes("lz-4stage-substages.png"));
