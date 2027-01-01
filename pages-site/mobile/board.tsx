@@ -5,7 +5,7 @@ import { ratioRows } from "./ratios.mjs";
 import { ChevronRight } from "lucide-react";
 import { StageChart, type WeeklyChart } from "./stage-chart";
 import { displayMeta, marketOrder as baseOrder } from "../../app/lib/market-layout";
-import { STAGE_PRESENTATION } from "../../app/lib/stage-presentation.mjs";
+import { formatMa30Change, STAGE_PRESENTATION } from "../../app/lib/stage-presentation.mjs";
 import { stageConfirmationTimeFor, confirmationDateFor } from "../../app/lib/confirmation-time.mjs";
 
 import { aiGroups, chinaAiGroups } from "../../app/lib/ai-industry.mjs";
@@ -88,8 +88,8 @@ function Details({ asset: m, code, status }: { asset: Asset; code: string; statu
       <dl>
         <div><dt>阶段起始</dt><dd>{stageConfirmationTimeFor(m)}</dd></div>
         <div><dt>{pending ? "历史观察" : "本周观察"}</dt><dd>{observed}{progress && " · " + progress + " 周确认"}</dd></div>
-        <div><dt>30 周均线</dt><dd style={{ color: m.momentum > 0 ? "#147444" : m.momentum < 0 ? "#be3643" : undefined }}>
-          {m.momentum > 0 ? "上升" : m.momentum < 0 ? "下降" : "持平"} · 近 5 周 {m.momentum.toFixed(2)}%</dd></div>
+        <div><dt>30周均线</dt><dd style={{ color: m.momentum > 0 ? "#147444" : m.momentum < 0 ? "#be3643" : undefined }}>
+          {formatMa30Change(m.momentum)}</dd></div>
       </dl>
       <small>{status ? status+" · " : pending && "待更新 · "}数据截至 {confirmationDateFor(m)}</small>
     </>}

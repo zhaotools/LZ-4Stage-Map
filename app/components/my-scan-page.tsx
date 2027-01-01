@@ -4,7 +4,7 @@ import { type FormEvent, useState } from "react";
 import { ChevronLeft, ChevronRight, Clock3, Plus, Search, Trash2 } from "lucide-react";
 
 import { stageConfirmationTimeFor } from "@/app/lib/confirmation-time.mjs";
-import { STAGE_PRESENTATION } from "@/app/lib/stage-presentation.mjs";
+import { formatMa30Change, STAGE_PRESENTATION } from "@/app/lib/stage-presentation.mjs";
 import { indexCodeOptionsFor, matchS2ScanRules } from "@/app/lib/index-scan.mjs";
 import { tradingViewChartUrlFor } from "@/app/lib/tradingview-link.mjs";
 import type { MyScanAsset, MyScanLookupAsset, MyScanRegion, StockRadarRuleId } from "@/app/lib/member-api";
@@ -42,9 +42,6 @@ const matchRules: Array<{ id: StockRadarRuleId; label: string; description: stri
   { id: "s2aEntry", label: "进入S2A", description: "当前进入S2A阶段" },
   { id: "s2Early", label: "S2早期阶段", description: "S2持续时间不超过4周" },
 ];
-function momentumDirection(momentum: number) {
-  return momentum > 0 ? "上升" : momentum < 0 ? "下降" : "持平";
-}
 export function MyScanPage({ assets, loading, loadError, onReload, onLookup, onAdd, onScan, onRemove, onReorder }: Props) {
   const [region, setRegion] = useState<MyScanRegion>("美股");
   const [matchFilter, setMatchFilter] = useState<StockRadarRuleId | "matched" | null>(null);
@@ -248,8 +245,7 @@ export function MyScanPage({ assets, loading, loadError, onReload, onLookup, onA
               ? result.observation.match(/^S[1-4]/)?.[0] ?? result.observation
               : result?.observationStage;
             const observationStage = observationLabel?.match(/^S[1-4]/)?.[0] as keyof typeof stageColors | undefined;
-            const maDirection = result ? momentumDirection(result.momentum) : "";
-            const maColor = maDirection === "上升" ? stageColors.S2 : maDirection === "下降" ? stageColors.S4 : undefined;
+            const maColor = (result?.momentum ?? 0) > 0 ? stageColors.S2 : (result?.momentum ?? 0) < 0 ? stageColors.S4 : undefined;
             const openResult = () => {
               if (result) window.open(tradingViewChartUrlFor(result), "_blank", "noopener,noreferrer");
             };
@@ -285,7 +281,7 @@ export function MyScanPage({ assets, loading, loadError, onReload, onLookup, onA
                       <div><dt>主阶段持续</dt><dd>{result.weeks}周</dd></div>
                       <div><dt>本阶段起始时间</dt><dd>{stageConfirmationTimeFor(result)}</dd></div>
                       <div><dt>本周观察</dt><dd style={{ color: observationStage ? stageColors[observationStage] : undefined }}>{observationLabel}</dd></div>
-                      <div><dt>30周均线：</dt><dd style={{ color: maColor }}>{maDirection} · 近5周 {result.momentum.toFixed(2)}%</dd></div>
+                      <div><dt>30周均线：</dt><dd style={{ color: maColor }}>{formatMa30Change(result.momentum)}</dd></div>
                     </dl>
                     {staleAfterFailure && <p className="my-scan-status warning">本次更新失败，保留上期结果 <button type="button" onClick={(event) => { event.stopPropagation(); void scanAsset(asset); }} disabled={scanning === asset.assetKey}>{scanning === asset.assetKey ? "计算中…" : "立即重试"}</button></p>}
                     {result.dataStatus === "cache" && <p className="my-scan-status warning">沿用市场地图缓存阶段结果</p>}

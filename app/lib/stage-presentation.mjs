@@ -5,3 +5,8 @@ export const STAGE_PRESENTATION = {
   S3: { title: "高位整理", season: "秋季", color: "#d68428", dark: "#d68428", background: "#fcf0e1" },
   S4: { title: "下降趋势", season: "冬季", color: "#d0444e", dark: "#d0444e", background: "#fae9eb" },
 };
+
+export function formatMa30Change(momentum) {
+  const direction = momentum > 0 ? "上升 ↑" : momentum < 0 ? "下降 ↓" : "持平 →";
+  return `${direction} · 5周变化 ${momentum > 0 ? "+" : ""}${momentum.toFixed(2)}%`;
+}

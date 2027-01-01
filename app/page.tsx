@@ -35,7 +35,7 @@ import { globalConfirmationDates, latestConfirmationDate, stageConfirmationTimeF
 import { tradingViewChartUrlFor, chartLinkTitleFor } from "@/app/lib/tradingview-link.mjs";
 import { buildInterpretationImageModel, downloadMarketInterpretationImage } from "@/app/lib/market-interpretation-image.mjs";
 import { scrollPageToTop } from "@/app/lib/page-scroll.mjs";
-import { STAGE_PRESENTATION } from "@/app/lib/stage-presentation.mjs";
+import { formatMa30Change, STAGE_PRESENTATION } from "@/app/lib/stage-presentation.mjs";
 import {
   getMemberProfile,
   getMemberSession,
@@ -261,9 +261,6 @@ function isoWeek(dateText: string) {
   return { year: date.getUTCFullYear(), week: Math.ceil((((date.getTime() - yearStart.getTime()) / 86400000) + 1) / 7) };
 }
 
-function momentumDirection(momentum: number) {
-  return momentum > 0 ? "上升" : momentum < 0 ? "下降" : "持平";
-}
 
 function displayRegionName(region: Region | MarketRegion) {
   return region === "大宗·宏观" ? "宏观" : region;
@@ -282,8 +279,7 @@ function observationConfirmationFor(market: Market) {
 function HoverMarketCard({ market, point, touchMode, onClose }: { market: Market | null; point: { x: number; y: number }; touchMode: boolean; onClose: () => void }) {
   if (!market) return null;
   if (market.cryptoFreshness === "unavailable") return <div className={`market-hover-card ${touchMode ? "touch-card" : ""}`} role={touchMode ? "dialog" : "tooltip"} aria-label={touchMode ? `${market.shortCode} 资产信息` : undefined} style={{ left: point.x, top: point.y }}><div className="hover-card-title">{market.shortCode} · {market.name}{touchMode && <button className="hover-close" type="button" aria-label="关闭资产阶段信息" onClick={onClose}><X size={17} /></button>}</div><p className="crypto-data-note">数据暂不可用，等待完整周线。未使用未验证行情生成阶段判断。</p></div>;
-  const maDirection = momentumDirection(market.momentum);
-  const maColor = maDirection === "上升" ? stageMeta.S2.color : maDirection === "下降" ? stageMeta.S4.color : undefined;
+  const maColor = market.momentum > 0 ? stageMeta.S2.color : market.momentum < 0 ? stageMeta.S4.color : undefined;
   const observationLabel = market.observationStage === "UNCONFIRMED" ? market.observation : market.observationStage;
   const observationStage = observationStageFor(market);
   const observationConfirmation = observationConfirmationFor(market);
@@ -297,7 +293,7 @@ function HoverMarketCard({ market, point, touchMode, onClose }: { market: Market
         <div><dt>主阶段持续</dt><dd>{market.weeks}周</dd></div>
         <div><dt>本阶段起始时间</dt><dd>{confirmationTime}</dd></div>
         <div><dt>{market.cryptoFreshness === "pending" ? "历史观察" : "本周观察"}</dt><dd style={{ color: observationColor }}>{observationLabel}{observationConfirmation && <> · {observationConfirmation}</>}</dd></div>
-        <div><dt>30周均线：</dt><dd style={{ color: maColor }}>{maDirection} · 近5周 {market.momentum.toFixed(2)}%</dd></div>
+        <div><dt>30周均线：</dt><dd style={{ color: maColor }}>{formatMa30Change(market.momentum)}</dd></div>
         {market.numeratorCode && market.denominatorCode && <div><dt>近13周相对收益</dt><dd>{market.relativeReturn13w == null ? "—" : `${market.relativeReturn13w >= 0 ? "+" : ""}${market.relativeReturn13w.toFixed(2)}%`}</dd></div>}
         {market.numeratorCode && market.denominatorCode && <div><dt>绝对阶段</dt><dd>{market.numeratorCode} {market.numeratorStage}｜{market.denominatorCode} {market.denominatorStage}</dd></div>}
         {market.basis && <div><dt>计算口径</dt><dd>{market.basis}</dd></div>}
@@ -332,7 +328,7 @@ function MarketMapGroup({ group, className, items, stageFilter, compact, dense, 
                 gridRow: `span ${tileRows}`,
                 ...(observationChanged && observationStage ? { "--observation-border": stageMeta[observationStage].color } : {}),
               } as CSSProperties}
-              aria-label={item.code === "HYPE-USD" ? `${chartLinkTitleFor(item)}，新标签页打开${item.cryptoFreshness === "unavailable" ? "，数据暂不可用" : item.cryptoFreshness === "pending" ? "，数据待更新" : ""}` : item.cryptoFreshness === "unavailable" ? `${item.shortCode}，数据暂不可用，点击在TradingView新标签页打开K线` : `${item.shortCode}，${item.name}，${item.cryptoFreshness === "pending" ? "数据待更新，以下为历史结果，" : ""}${item.subStage}，${item.stageDetail}，已持续${item.weeks}周，30周均线：${momentumDirection(item.momentum)} · 近5周 ${item.momentum.toFixed(2)}%，点击在TradingView新标签页打开K线`}
+              aria-label={item.code === "HYPE-USD" ? `${chartLinkTitleFor(item)}，新标签页打开${item.cryptoFreshness === "unavailable" ? "，数据暂不可用" : item.cryptoFreshness === "pending" ? "，数据待更新" : ""}` : item.cryptoFreshness === "unavailable" ? `${item.shortCode}，数据暂不可用，点击在TradingView新标签页打开K线` : `${item.shortCode}，${item.name}，${item.cryptoFreshness === "pending" ? "数据待更新，以下为历史结果，" : ""}${item.subStage}，${item.stageDetail}，已持续${item.weeks}周，30周均线：${formatMa30Change(item.momentum)}，点击在TradingView新标签页打开K线`}
               onPointerMove={(event) => { if (event.pointerType !== "touch") onMarketMove(item, event); }}
               onPointerDown={(event) => { onMarketPointerDown(event.pointerType); onMarketLeave(); }}
               onPointerCancel={() => onMarketPointerDown("")}
@@ -483,8 +479,7 @@ function TrendRadarPage({
             const observationStage = observationStageFor(market);
             const observationLabel = market.observationStage === "UNCONFIRMED" ? market.observation : market.observationStage;
             const observationConfirmation = observationConfirmationFor(market);
-            const maDirection = momentumDirection(market.momentum);
-            const maColor = maDirection === "上升" ? stageMeta.S2.color : maDirection === "下降" ? stageMeta.S4.color : undefined;
+            const maColor = market.momentum > 0 ? stageMeta.S2.color : market.momentum < 0 ? stageMeta.S4.color : undefined;
             return (
               <a
                 key={market.code}
@@ -502,7 +497,7 @@ function TrendRadarPage({
                   <div><dt>主阶段持续</dt><dd>{market.weeks}周</dd></div>
                   <div><dt>本阶段起始时间</dt><dd>{stageConfirmationTimeFor(market)}</dd></div>
                   <div><dt>本周观察</dt><dd style={{ color: observationStage ? stageMeta[observationStage].color : undefined }}>{observationLabel}{observationConfirmation && <> · {observationConfirmation}</>}</dd></div>
-                  <div><dt>30周均线：</dt><dd style={{ color: maColor }}>{maDirection} · 近5周 {market.momentum.toFixed(2)}%</dd></div>
+                  <div><dt>30周均线：</dt><dd style={{ color: maColor }}>{formatMa30Change(market.momentum)}</dd></div>
                 </dl>
               </a>
             );
@@ -579,8 +574,7 @@ function StockRadarPage({
             const observationStage = observationStageFor(market);
             const observationLabel = market.observationStage === "UNCONFIRMED" ? market.observation : market.observationStage;
             const observationConfirmation = observationConfirmationFor(market);
-            const maDirection = momentumDirection(market.momentum);
-            const maColor = maDirection === "上升" ? stageMeta.S2.color : maDirection === "下降" ? stageMeta.S4.color : undefined;
+            const maColor = market.momentum > 0 ? stageMeta.S2.color : market.momentum < 0 ? stageMeta.S4.color : undefined;
             return (
               <a
                 key={market.code}
@@ -599,7 +593,7 @@ function StockRadarPage({
                   <div><dt>主阶段持续</dt><dd>{market.weeks}周</dd></div>
                   <div><dt>本阶段起始时间</dt><dd>{stageConfirmationTimeFor(market)}</dd></div>
                   <div><dt>本周观察</dt><dd style={{ color: observationStage ? stageMeta[observationStage].color : undefined }}>{observationLabel}{observationConfirmation && <> · {observationConfirmation}</>}</dd></div>
-                  <div><dt>30周均线：</dt><dd style={{ color: maColor }}>{maDirection} · 近5周 {market.momentum.toFixed(2)}%</dd></div>
+                  <div><dt>30周均线：</dt><dd style={{ color: maColor }}>{formatMa30Change(market.momentum)}</dd></div>
                 </dl>
               </a>
             );
@@ -1693,7 +1687,7 @@ export default function Home() {
                         <div><dt>主阶段持续</dt><dd>6周</dd></div>
                         <div><dt>本阶段起始时间</dt><dd>2026-08-14</dd></div>
                         <div><dt>本周观察</dt><dd className="stage-introduction-example-observation">转向下降观察 · 1/2周确认</dd></div>
-                        <div><dt>30周均线：</dt><dd className="stage-introduction-example-ma">上升 · 近5周 +0.80%</dd></div>
+                        <div><dt>30周均线：</dt><dd className="stage-introduction-example-ma">{formatMa30Change(0.8)}</dd></div>
                       </dl>
                     </div>
                   </div>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createHoverResumeGuard } from "../app/lib/hover-resume.mjs";
-import { STAGE_PRESENTATION } from "../app/lib/stage-presentation.mjs";
+import { formatMa30Change, STAGE_PRESENTATION } from "../app/lib/stage-presentation.mjs";
 
 const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 
@@ -51,9 +51,9 @@ test("market tiles provide a pointer-following stage detail card", () => {
   assert.match(source, /market\.shortCode} · \{market\.name/);
   assert.doesNotMatch(source, /<dt>持续时间<\/dt>/);
   assert.match(source, /<dt>主阶段持续<\/dt><dd>\{market\.weeks\}周<\/dd><\/div>\s*<div><dt>本阶段起始时间<\/dt><dd>\{confirmationTime\}<\/dd>/);
-  assert.match(source, /<dt>30周均线：<\/dt><dd style=\{\{ color: maColor \}\}>\{maDirection\} · 近5周 \{market\.momentum\.toFixed\(2\)\}%<\/dd>/);
+  assert.match(source, /<dt>30周均线：<\/dt><dd style=\{\{ color: maColor \}\}>\{formatMa30Change\(market\.momentum\)\}<\/dd>/);
   assert.doesNotMatch(source, /<dt>近5周变化<\/dt>/);
-  assert.match(source, /30周均线：\$\{momentumDirection\(item\.momentum\)\} · 近5周 \$\{item\.momentum\.toFixed\(2\)\}%/);
+  assert.match(source, /30周均线：\$\{formatMa30Change\(item\.momentum\)\}/);
   assert.match(source, /const cardHeight = 330/);
   assert.doesNotMatch(source, /<dt>MA30趋势<\/dt>/);
   assert.match(source, /stageConfirmationTimeFor\(market\)/);
@@ -65,11 +65,11 @@ test("market tiles provide a pointer-following stage detail card", () => {
   assert.match(source, /`\$\{progress\}周确认`/);
   assert.match(source, /label\.match\(\/\^S\[1-4\]\//);
   assert.match(source, /stageMeta\[observationStage\]\.color/);
-  assert.match(source, /maDirection === "上升" \? stageMeta\.S2\.color : maDirection === "下降" \? stageMeta\.S4\.color : undefined/);
+  assert.match(source, /market.momentum > 0 \? stageMeta\.S2\.color : market.momentum < 0 \? stageMeta\.S4\.color : undefined/);
   assert.match(source, /\{observationLabel\}\{observationConfirmation && <> · \{observationConfirmation\}<\/>\}/);
-  assert.match(source, /<dd style=\{\{ color: maColor \}\}>\{maDirection\}/);
-  assert.match(source, /momentum > 0 \? "上升" : momentum < 0 \? "下降" : "持平"/);
-  assert.match(source, /5周.*toFixed\(2\).*%/s);
+  assert.equal(formatMa30Change(3.25), "上升 ↑ · 5周变化 +3.25%");
+  assert.equal(formatMa30Change(-6.38), "下降 ↓ · 5周变化 -6.38%");
+  assert.equal(formatMa30Change(0), "持平 → · 5周变化 0.00%");
 });
 
 test("touch taps open the detail card without navigating and support every close path", () => {
