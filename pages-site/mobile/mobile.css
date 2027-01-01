@@ -56,6 +56,8 @@ dialog::backdrop{background:#05142e99}
   }
 }
 nav{height:100%;display:flex;flex-direction:column;overflow:auto;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom) calc(10px + env(safe-area-inset-left))}
+dialog nav header button:focus{outline:none}
+dialog nav header button:focus-visible svg{background:#10244724;border-radius:50%}
 nav header{color:inherit;padding:0 10px;border-bottom:1px solid #e8edf4}
 .market-list{overflow-y:auto;overscroll-behavior:contain;flex:1}
 .market-list h2{font-size:13px;color:#60738e;margin:10px 10px 4px}
