@@ -11,7 +11,7 @@ import type { MyScanAsset, MyScanLookupAsset, MyScanRegion, StockRadarRuleId } f
 
 const regions: MyScanRegion[] = ["美股", "A股", "港股", "加密"];
 const placeholders: Record<MyScanRegion, string> = {
-  美股: "例如 AAPL、SPX、NDX 或 SOXX",
+  美股: "例如 AAPL、SPX、SILVER（白银）、XAU（黄金）",
   A股: "例如 600519、000300 或 399006",
   港股: "例如 0700、HSI 或 HSTECH",
   加密: "例如 BTC、ETH、SOL 或 HYPE",

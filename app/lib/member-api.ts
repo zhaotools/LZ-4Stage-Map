@@ -12,7 +12,7 @@ export type MyScanRegion = "美股" | "A股" | "港股" | "加密";
 
 export type MyScanLookupAsset = {
   assetKey: string;
-  region: MyScanRegion;
+  region: MyScanRegion | "大宗·宏观";
   code: string;
   displayCode: string;
   providerSymbol: string;
@@ -31,7 +31,7 @@ export type MyScanStageResult = {
   providerSymbol: string;
   shortCode: string;
   name: string;
-  region: MyScanRegion;
+  region: MyScanRegion | "大宗·宏观";
   exchange: string;
   category: string;
   tradingviewSymbol: string;
@@ -53,7 +53,7 @@ export type MyScanStageResult = {
 
 export type MyScanAsset = {
   assetKey: string;
-  region: MyScanRegion;
+  region: MyScanRegion | "大宗·宏观";
   code: string;
   displayCode: string;
   name: string;
@@ -72,7 +72,7 @@ export type MyScanIndexMarket = {
   code: string;
   providerSymbol: string;
   name: string;
-  region: "美股" | "A股" | "港股";
+  region: "美股" | "A股" | "港股" | "大宗·宏观";
   exchange: string;
   stage: "S1" | "S2" | "S3" | "S4";
   subStage: string;
@@ -284,7 +284,7 @@ export async function lookupMyScanAsset(region: MyScanRegion, code: string): Pro
   if (index) {
     const snapshot = await getMemberSnapshot<MyScanIndexMarket>(index.viewKey as MemberView);
     const market = snapshot.markets.find((item) => item.code === index.code);
-    if (!market) throw new Error("该指数暂时没有可用的阶段数据，请稍后重试");
+    if (!market) throw new Error("该资产暂时没有可用的阶段数据，请稍后重试");
     return {
       assetKey: index.assetKey,
       region: market.region,

@@ -16,6 +16,15 @@ export function resolveMapIndexLookup(region, input) {
   if (!viewKey) return null;
   const raw = String(input || "").trim().toUpperCase().replace(/\s+/g, "");
   if (!raw) return null;
+  // GOLD remains a NYSE stock. Commodity aliases must share one watchlist key.
+  if (region === "美股") {
+    if (["SILVER", "XAG", "白银", "SI=F", "COMEX:SI1!"].includes(raw)) {
+      return { viewKey: "commodity", code: "XAG", assetKey: "MAP:XAG", displayCode: "SILVER" };
+    }
+    if (["XAU", "黄金", "GC=F", "COMEX:GC1!"].includes(raw)) {
+      return { viewKey: "commodity", code: "XAU", assetKey: "MAP:XAU", displayCode: "XAU" };
+    }
+  }
   let code;
   if (region === "A股") {
     const digits = raw.replace(/^(SH|SZ)/, "").replace(/\.(SH|SZ|CSI)$/, "");
@@ -40,7 +49,9 @@ export function resolveMapIndexLookup(region, input) {
 export function indexCodeOptionsFor(region) {
   const codes = INDEX_CODES[VIEW_BY_REGION[region]];
   if (!codes) return [];
-  return [...codes].map((code) => resolveMapIndexLookup(region, code).displayCode);
+  const options = [...codes].map((code) => resolveMapIndexLookup(region, code).displayCode);
+  if (region === "美股") options.push("SILVER", "XAU");
+  return options;
 }
 
 // Match the S2 rules used by the existing trend and stock scans.

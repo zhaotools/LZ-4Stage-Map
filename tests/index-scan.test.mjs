@@ -4,12 +4,12 @@ import test from "node:test";
 
 import { indexCodeOptionsFor, matchS2ScanRules, resolveMapIndexLookup } from "../app/lib/index-scan.mjs";
 
-test("existing region tabs offer exactly the selected 32 map assets", () => {
+test("existing region tabs offer exactly the selected 34 map assets", () => {
   assert.equal(indexCodeOptionsFor("A股").length, 18);
   assert.equal(resolveMapIndexLookup("A股", "h30590")?.code, "H30590.CSI");
   assert.equal(resolveMapIndexLookup("A股", "399994")?.code, "399994.SZ");
   assert.equal(indexCodeOptionsFor("港股").length, 3);
-  assert.equal(indexCodeOptionsFor("美股").length, 11);
+  assert.equal(indexCodeOptionsFor("美股").length, 13);
   assert.deepEqual(indexCodeOptionsFor("加密"), []);
   for (const region of ["A股", "港股", "美股"]) {
     for (const code of indexCodeOptionsFor(region)) {
@@ -48,4 +48,16 @@ test("stage matching retains observation, S2A, and early S2 rules", () => {
   assert.deepEqual(matchS2ScanRules({ stage: "S1", observationStage: "S2A", subStage: "S1", weeks: 4 }), ["s4Recovery"]);
   assert.deepEqual(matchS2ScanRules({ stage: "S2", observationStage: "S2A", subStage: "S2A", weeks: 2 }), ["s2aEntry", "s2Early"]);
   assert.deepEqual(matchS2ScanRules({ stage: "S2", observationStage: "S2", subStage: "S2B", weeks: 8 }), []);
+});
+
+test("US watchlist maps precious metals to COMEX without redirecting the GOLD stock", () => {
+  for (const alias of [" silver ", "xag", "白银", "SI=F", "COMEX:SI1!"]) {
+    assert.deepEqual(resolveMapIndexLookup("美股", alias),
+      { viewKey: "commodity", code: "XAG", assetKey: "MAP:XAG", displayCode: "SILVER" });
+  }
+  for (const alias of ["XAU", "黄金", "GC=F", "COMEX:GC1!"]) {
+    assert.equal(resolveMapIndexLookup("美股", alias)?.assetKey, "MAP:XAU");
+  }
+  for (const ticker of ["GOLD", "SLV", "GLD"]) assert.equal(resolveMapIndexLookup("美股", ticker), null);
+  for (const region of ["A股", "港股", "加密"]) assert.equal(resolveMapIndexLookup(region, "SILVER"), null);
 });
