@@ -24,10 +24,41 @@ header span{font-size:13px;color:#bacce8;font-weight:650;letter-spacing:.4px}
 h1{font-size:clamp(21px,8cqh,32px);letter-spacing:-.5px}
 .identity p{color:#60738e;font-size:13px;margin-top:2px}
 .identity>span{color:#4a6181;padding:5px 10px;background:#edf2fa;border-radius:20px;font-size:12px;white-space:nowrap}
-.summary{display:grid;grid-template-columns:1fr .85fr 1.2fr;container-type:inline-size;border-radius:10px;padding:clamp(5px,2.6cqh,12px) 4px;color:#102447;font-size:14px;font-weight:600}
-.summary>span{display:grid;grid-template-rows:1.8em auto;align-items:center;text-align:center;min-width:0;font-size:min(1em,4.2cqw);white-space:nowrap;line-height:1.15}
-.summary>span+span{border-left:1px solid #10244726}
-.summary strong{font-size:1.55em;letter-spacing:-.025em}
+.summary {
+  display: grid;
+  grid-template-columns: 1fr .9fr 1.18fr;
+  container-type: inline-size;
+  border-radius: 10px;
+  padding: clamp(6px, 2.8cqh, 12px) 4px;
+  color: #52647d;
+  font-size: 14px;
+  font-weight: 500;
+}
+.summary > span {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1.7em auto;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  font-size: clamp(11px, min(.82em, 4cqw), 16px);
+  line-height: 1.2;
+  row-gap: .26em;
+  white-space: nowrap;
+}
+.summary > span + span::before {
+  content: "";
+  position: absolute;
+  inset: 10% auto 10% 0;
+  width: 1px;
+  background: #1024471c;
+}
+.summary strong {
+  color: #102447;
+  font-size: 1.5em;
+  font-weight: 600;
+  letter-spacing: -.015em;
+}
 dl div{min-height:clamp(27px,11cqh,50px);font-size:clamp(12px,4.1cqh,15px);gap:5px}
 dl div+div{border-top:1px solid #e8edf4}
 dt,.info small{color:#637690}
@@ -316,7 +347,7 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
   .map[data-view=crossMarket]+.card-rail h1 { font-size: min(7cqw, 10cqh) }
   .identity p { font-size: .94em; overflow-wrap: anywhere }
   .identity>span, .info small { font-size: max(11px, .85em) }
-  .summary { font-size: 1em; padding: 2cqh 1cqw }
+  .summary { font-size: 1em; padding: 2.6cqh 1cqw }
   dl div { font-size: 1em; min-height: 12cqh }
   dt { white-space: nowrap }
 

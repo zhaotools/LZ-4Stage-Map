@@ -90,7 +90,7 @@ function Details({ asset: m, code, status }: { asset: Asset; code: string; statu
       <div className="summary" style={{ background: STAGE_PRESENTATION[m.stage].background }}>
         <span><strong style={{ color:color(m) }}>{m.subStage}</strong>{m.stageDetail}</span>
         <span><strong>{m.weeks}周</strong>主阶段</span>
-        <span><strong style={{ fontSize: `min(1.55em, ${59 / change.value.length}cqw)` }}>{change.value}</strong>{change.label}</span>
+        <span><strong style={{ fontSize: `min(1.5em, ${55 / change.value.length}cqw)` }}>{change.value}</strong>{change.label}</span>
       </div>
       <dl>
         <div><dt>阶段起始</dt><dd>{stageConfirmationTimeFor(m)}</dd></div>
