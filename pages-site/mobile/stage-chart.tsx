@@ -87,7 +87,7 @@ function Plot({ points, dates, candles, active, select }: {
             height={Math.max(1, Math.abs(y(p.close)-y(p.open!)))} fill={rising ? "white" : "#243d59"}/>
         </g>;
       }) : <polyline points={path("close")} fill="none" stroke="#183959" strokeWidth={2} strokeLinejoin="round"/>}
-      <polyline points={path("ma")} fill="none" stroke="var(--ma30-color)" strokeWidth={2.5} strokeLinejoin="round"/>
+      <polyline points={path("ma")} fill="none" stroke="var(--ma30-color)" strokeWidth={2} strokeLinejoin="round"/>
       <line x1={x(active)} x2={x(active)} y1={0} y2={h} stroke="#10244788" strokeDasharray="3 3"/>
       {labels.map(({i,left,top}) => {
         const p = points[i];
