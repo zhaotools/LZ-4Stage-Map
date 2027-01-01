@@ -419,7 +419,7 @@ test("phone map covers the six markets, both AI baskets and all relative pairs",
   assert.ok(board.includes("crypto7: [...baseOrder.crypto7.slice(4), ...baseOrder.crypto7.slice(0, 4)]"));
   const baskets = { aiIndustry: aiGroups, aiChina: chinaAiGroups };
   const pairs = [...layoutSource.matchAll(/"([A-Z]+-[A-Z]+)": \{ shortCode: "[A-Z]+\/[A-Z]+"/g)].map(m => m[1]);
-  assert.equal(pairs.length, 15);
+  assert.equal(pairs.length, 16);
   assert.match(board, /产业地图[\s\S]*人工智能[\s\S]*跨市场地图[\s\S]*资产轮动/);
   const tabs = [...board.matchAll(/key: "(ai\w+)", label:/g)].map(match => match[1]);
   assert.deepEqual(tabs, ["aiIndustry", "aiChina"]);

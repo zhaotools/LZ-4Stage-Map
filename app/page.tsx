@@ -88,7 +88,7 @@ function applyLocalMyScanOrder(assets: MyScanAsset[], userId?: string) {
   }
 }
 type RadarScanMode = "s2" | "s4";
-type Region = "全球" | "美股" | "A股" | "港股" | "日韩股市" | "欧股" | "大宗·宏观" | "加密" | "股市与贵金属" | "商品与资源" | "比特币与科技" | "比特币与贵金属" | "美股行业" | "区域市场对比";
+type Region = "全球" | "美股" | "A股" | "港股" | "日韩股市" | "欧股" | "大宗·宏观" | "加密" | "股市与贵金属" | "商品与资源" | "比特币与科技" | "加密与贵金属" | "美股行业" | "区域市场对比";
 type MarketRegion = Exclude<Region, "全球">;
 
 type Market = {
@@ -192,7 +192,7 @@ const radarRuleIds: Record<RadarScanMode, TrendRadarRuleId[]> = {
 
 const regions: Region[] = ["全球", "美股", "A股", "港股", "日韩股市", "欧股", "大宗·宏观", "加密"];
 const marketRegions: MarketRegion[] = ["美股", "A股", "港股", "日韩股市", "欧股", "大宗·宏观", "加密"];
-const crossMarketRegions: MarketRegion[] = ["股市与贵金属", "商品与资源", "比特币与科技", "比特币与贵金属", "美股行业", "区域市场对比"];
+const crossMarketRegions: MarketRegion[] = ["股市与贵金属", "商品与资源", "比特币与科技", "加密与贵金属", "美股行业", "区域市场对比"];
 const aiTabs = [
   ["aiIndustry", "美股 AI 产业"],
   ["aiChina", "中国 AI 产业"],

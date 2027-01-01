@@ -8,7 +8,7 @@ const cssSource = await readFile(new URL("../app/globals.css", import.meta.url),
 const quadrantSource = await readFile(new URL("../app/lib/market-quadrant-image.mjs", import.meta.url), "utf8");
 
 test("cross-market view renders six groups and relative-strength details", () => {
-  for (const label of ["股市与贵金属", "商品与资源", "比特币与科技", "比特币与贵金属", "美股行业", "区域市场对比"]) {
+  for (const label of ["股市与贵金属", "商品与资源", "比特币与科技", "加密与贵金属", "美股行业", "区域市场对比"]) {
     assert.match(pageSource, new RegExp(label));
     assert.match(quadrantSource, new RegExp(label));
   }
@@ -24,7 +24,7 @@ test("cross-market view renders six groups and relative-strength details", () =>
 test("both clients share the rotation list", async () => {
   const layout = await readFile(new URL("../app/lib/market-layout.ts", import.meta.url), "utf8");
   const codes = JSON.parse(layout.match(/crossMarket: (\[[^\]]+\])/)[1]);
-  assert.deepEqual(codes, ["NDX-GLD", "SPX-SLV", "SPX-GLD", "SLV-GLD", "USO-GLD", "COPPER-GOLD", "GDX-GLD", "BTC-NDX", "BTC-SOXX", "BTC-XAU", "BTC-XAG", "SOXX-SPX", "XLE-SPX", "ASHR-SPX", "KTEC-NDX"]);
+  assert.deepEqual(codes, ["NDX-GLD", "SPX-SLV", "SPX-GLD", "SLV-GLD", "USO-GLD", "COPPER-GOLD", "GDX-GLD", "BTC-NDX", "BTC-SOXX", "BTC-XAU", "BTC-XAG", "ETH-BTC", "SOXX-SPX", "XLE-SPX", "ASHR-SPX", "KTEC-NDX"]);
   assert.doesNotMatch(pageSource, /crossMarket: \["BTC/);
 });
 

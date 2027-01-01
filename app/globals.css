@@ -412,3 +412,8 @@ footer span:last-child { text-align: right; }
 .industry-tabs button { flex: 1 0 auto; padding: 8px clamp(6px, 1.4vw, 18px); border: 0; border-radius: 8px; background: transparent; color: #526782; font-size: clamp(12px, 1.3vw, 14px); font-weight: 600; cursor: pointer }
 .industry-tabs button[aria-pressed=true] { background: white; color: #215bd6; box-shadow: 0 1px 4px #10244718 }
 @media (max-width: 480px) { .industry-tabs { display: flex } .industry-tabs button { flex-shrink: 1; padding-inline: 2px } }
+.market-map.view-crossMarket .map-tiles:has(> :last-child:nth-child(3)) > :last-child { grid-column: 1 / -1 }
+@media (min-width: 1100px) {
+  .market-map.view-crossMarket .map-加密与贵金属 .map-tiles:has(> :last-child:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr }
+  .market-map.view-crossMarket .map-加密与贵金属 .map-tiles:has(> :last-child:nth-child(3)) > :last-child { grid-column: auto }
+}

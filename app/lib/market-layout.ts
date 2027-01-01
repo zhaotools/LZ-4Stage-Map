@@ -81,6 +81,7 @@ export const displayMeta: Record<string, { shortCode: string; cols: number; rows
   "BTC-SOXX": { shortCode: "BTC/SOXX", cols: 1, rows: 1 },
   "BTC-XAU": { shortCode: "BTC/XAU", cols: 1, rows: 1 },
   "BTC-XAG": { shortCode: "BTC/XAG", cols: 1, rows: 1 },
+  "ETH-BTC": { shortCode: "ETH/BTC", cols: 1, rows: 1 },
   "SOXX-SPX": { shortCode: "SOXX/SPX", cols: 1, rows: 1 },
   "XLE-SPX": { shortCode: "XLE/SPX", cols: 1, rows: 1 },
   "ASHR-SPX": { shortCode: "ASHR/SPX", cols: 1, rows: 1 },
@@ -88,7 +89,7 @@ export const displayMeta: Record<string, { shortCode: string; cols: number; rows
 };
 
 export const marketOrder = {
-  crossMarket: ["NDX-GLD", "SPX-SLV", "SPX-GLD", "SLV-GLD", "USO-GLD", "COPPER-GOLD", "GDX-GLD", "BTC-NDX", "BTC-SOXX", "BTC-XAU", "BTC-XAG", "SOXX-SPX", "XLE-SPX", "ASHR-SPX", "KTEC-NDX"],
+  crossMarket: ["NDX-GLD", "SPX-SLV", "SPX-GLD", "SLV-GLD", "USO-GLD", "COPPER-GOLD", "GDX-GLD", "BTC-NDX", "BTC-SOXX", "BTC-XAU", "BTC-XAG", "ETH-BTC", "SOXX-SPX", "XLE-SPX", "ASHR-SPX", "KTEC-NDX"],
   global: ["GSPC.INDEX", "NDQ", "SOXX", "VIX", "000300.SH", "SZ399006", "HSI", "HSTECH", "N225", "KOSPI", "STOXX50E", "DXY", "US10Y", "XAU", "CL", "BTC-USD", "ETH-USD"],
   crypto7: ["HOOD", "CRCL", "COIN", "MSTR", "BTC-USD", "ETH-USD", "SOL-USD", "HYPE-USD"],
   commodity: ["DJP", "XAU", "XAG", "HG", "ALI", "CL", "NG", "ZC", "ZW", "ZS"],
