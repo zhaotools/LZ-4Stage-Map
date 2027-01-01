@@ -6,8 +6,9 @@ function addUtcDays(dateText, days) {
   return date.toISOString().slice(0, 10);
 }
 
-function timeZoneOffsetMinutes(date, timeZone) {
-  const parts = new Intl.DateTimeFormat("en-US", {
+const formatters = new Map();
+function partsFor(date, timeZone) {
+  if (!formatters.has(timeZone)) formatters.set(timeZone, new Intl.DateTimeFormat("en-US", {
     timeZone,
     year: "numeric",
     month: "2-digit",
@@ -16,7 +17,12 @@ function timeZoneOffsetMinutes(date, timeZone) {
     minute: "2-digit",
     second: "2-digit",
     hourCycle: "h23",
-  }).formatToParts(date);
+  }));
+  return formatters.get(timeZone).formatToParts(date);
+}
+
+function timeZoneOffsetMinutes(date, timeZone) {
+  const parts = partsFor(date, timeZone);
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   const renderedAsUtc = Date.UTC(
     Number(values.year),
@@ -41,15 +47,7 @@ function zonedDateTimeToUtc(dateText, timeText, timeZone) {
 }
 
 function formatBeijingDateTime(date) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: BEIJING_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
+  const parts = partsFor(date, BEIJING_TIME_ZONE);
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day} ${values.hour}:${values.minute}`;
 }
@@ -82,7 +80,7 @@ export function confirmationDateFor(market) {
 }
 
 export function stageConfirmationTimeFor(market) {
-  const stageStartTradingDate = addUtcDays(market.stageAsOf, -(market.weeks - 1) * 7);
+  const stageStartTradingDate = market.weeklyChart?.start ?? addUtcDays(market.stageAsOf, -(market.weeks - 1) * 7);
   return confirmationTimeForTradingDate(market, stageStartTradingDate);
 }
 

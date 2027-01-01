@@ -45,3 +45,8 @@ test("global header separates traditional and crypto confirmation dates from gen
   assert.deepEqual(globalConfirmationDates(assets.slice(0, 2)), { traditional: "09-05", crypto: "—" });
   assert.deepEqual(globalConfirmationDates([{ ...assets[2], cryptoFreshness: "unavailable" }]), { traditional: "—", crypto: "—" });
 });
+
+test("uses the actual first confirmed bar across a missing holiday week", () => {
+  const asset = market("A股", "SSE", { stageAsOf: "2026-10-09", weeks: 2, weeklyChart: { start: "2026-09-25" } });
+  assert.equal(stageConfirmationTimeFor(asset), "2026-09-25 15:00 UTC+8");
+});

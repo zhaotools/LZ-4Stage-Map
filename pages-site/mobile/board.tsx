@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ratioRows } from "./ratios.mjs";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { StageChart, type WeeklyChart } from "./stage-chart";
 import { displayMeta, marketOrder as baseOrder } from "../../app/lib/market-layout";
 import { STAGE_PRESENTATION } from "../../app/lib/stage-presentation.mjs";
 import { stageConfirmationTimeFor, confirmationDateFor } from "../../app/lib/confirmation-time.mjs";
@@ -29,6 +30,7 @@ export const sections: { title: string; items: { key: View; name: string }[] }[]
 ];
 export const markets = sections.flatMap(section => section.items);
 export type Asset = {
+  weeklyChart?: WeeklyChart; exchange?: string;
   code: string; shortCode?: string; name: string; stage: keyof typeof STAGE_PRESENTATION; subStage: string;
   stageDetail: string; weeks: number; region: string; stageAsOf: string;
   observation: string; observationStage: string; momentum: number; cryptoFreshness?: string;
@@ -102,19 +104,47 @@ export function Board({ view, assets }: { view: View; assets: Asset[] }) {
   useEffect(() => {
     try { localStorage.setItem(storage, assets[index].code); } catch { /* No storage */ }
   }, [index, assets, storage]);
-  return <div className="board" onPointerDown={e => {
-    swipe.current = false;
-    start.current = e.isPrimary ? {x:e.clientX, y:e.clientY} : null;
-  }} onPointerCancel={() => start.current = null} onPointerUp={e => {
-    if (!start.current) return;
-    const dx = e.clientX - start.current.x, dy = e.clientY - start.current.y;
-    start.current = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      swipe.current = true;
-      move(dx < 0 ? 1 : -1);
-    }
-  }} onClickCapture={e => { if (swipe.current && e.detail) { e.stopPropagation(); swipe.current = false; } }}>
-    <section aria-label="趋势地图" className="map" data-view={view}>
+  const rail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = rail.current!;
+    const landscape = matchMedia("(orientation: landscape)");
+    let vertical = landscape.matches;
+    let showingChart = false;
+    const remember = () => {
+      if (vertical !== landscape.matches) return;
+      showingChart = vertical ? el.scrollTop > el.clientHeight / 2 : el.scrollLeft > el.clientWidth / 2;
+    };
+    const rotate = () => {
+      vertical = landscape.matches;
+      el.scrollTo({ left: showingChart && !vertical ? el.clientWidth : 0,
+        top: showingChart && vertical ? el.clientHeight : 0, behavior: "instant" });
+    };
+    el.addEventListener("scroll", remember);
+    landscape.addEventListener("change", rotate);
+    return () => {
+      el.removeEventListener("scroll", remember);
+      landscape.removeEventListener("change", rotate);
+    };
+  }, []);
+  function switchCard(chart: boolean) {
+    const el = rail.current!;
+    el.scrollTo({ left: chart ? el.clientWidth : 0, top: chart ? el.clientHeight : 0,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+  const selected = assets[index];
+  return <div className="board">
+    <section aria-label="趋势地图" className="map" data-view={view} onPointerDown={e => {
+      swipe.current = false;
+      start.current = e.isPrimary ? {x:e.clientX, y:e.clientY} : null;
+    }} onPointerCancel={() => start.current = null} onPointerUp={e => {
+      if (!start.current) return;
+      const dx = e.clientX - start.current.x, dy = e.clientY - start.current.y;
+      start.current = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        swipe.current = true;
+        move(dx < 0 ? 1 : -1);
+      }
+    }} onClickCapture={e => { if (swipe.current && e.detail) { e.stopPropagation(); swipe.current = false; } }}>
       {layout.map((length, r) => {
         const offset = layout.slice(0,r).reduce((sum,n) => sum+n,0);
         return <div key={r}>{assets.slice(offset,offset+length).map((m,i) => {
@@ -130,15 +160,19 @@ export function Board({ view, assets }: { view: View; assets: Asset[] }) {
         })}</div>;
       })}
     </section>
-    <section className="detail" aria-label="阶段详情">
-      <Details asset={assets[index]}/>
-      <div className="pager">
-        <button aria-label="上一个资产" onClick={() => move(-1)}><ChevronLeft/></button>
-        <div>{String(index+1).padStart(2,"0")} <span>/ {assets.length}</span>
-          <div className="track"><i style={{width:100/assets.length+"%", left:100*index/assets.length+"%", background:color(assets[index])}}/></div>
-        </div>
-        <button aria-label="下一个资产" onClick={() => move(1)}><ChevronRight/></button>
-      </div>
-    </section>
+    <div className="card-rail" ref={rail}>
+      <section className="detail" aria-label="阶段详情">
+        <Details asset={selected}/>
+        <button className="card-switch" onClick={() => switchCard(true)} aria-label="查看阶段走势">
+          <i/><i/>阶段走势<ChevronRight/>
+        </button>
+      </section>
+      <section className="detail chart-card" aria-label="阶段走势">
+        <StageChart key={selected.code} asset={selected} code={ticker(selected)} />
+        <button className="card-switch back" onClick={() => switchCard(false)} aria-label="返回阶段详情">
+          <ChevronRight/>阶段详情<i/><i/>
+        </button>
+      </section>
+    </div>
   </div>;
 }
