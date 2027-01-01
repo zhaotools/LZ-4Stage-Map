@@ -1,3 +1,4 @@
+import { stageChange } from "./stage-return.mjs";
 import { hasWeeklyStageChange } from "../../app/lib/weekly-refresh.mjs";
 import { useEffect, useRef, useState } from "react";
 import { watchRows, watchItems } from "./watchlist.mjs";
@@ -78,6 +79,7 @@ const rows: Record<Exclude<View, "crossMarket">, number[]> = {
   hkSelected: [3,3,3,4,4], commodity: [3,3,4], crypto7: [4,4],
 };
 function Details({ asset: m, code, status }: { asset: Asset; code: string; status: string }) {
+  const change = stageChange(m);
   const pending = m.cryptoFreshness === "pending";
   const progress = m.observation?.match(/\b\d+\/\d+\b/)?.[0];
   const observed = m.observationStage === "UNCONFIRMED" ? "方向未确认" : m.observationStage;
@@ -86,8 +88,9 @@ function Details({ asset: m, code, status }: { asset: Asset; code: string; statu
       <span>{m.region === "大宗·宏观" ? "宏观" : m.region}</span></div>
     {m.cryptoFreshness === "unavailable" ? <p>等待完整周线，暂时无法确认阶段。</p> : <>
       <div className="summary" style={{ background: STAGE_PRESENTATION[m.stage].background }}>
-        <strong style={{ color:color(m) }}>{m.subStage}</strong>{m.stageDetail}
-        <span>主阶段 <span className="duration"><b>{m.weeks}</b> 周</span></span>
+        <span><strong style={{ color:color(m) }}>{m.subStage}</strong>{m.stageDetail}</span>
+        <span><strong>{m.weeks}周</strong>主阶段</span>
+        <span><strong style={{ fontSize: `min(1.55em, ${59 / change.value.length}cqw)` }}>{change.value}</strong>{change.label}</span>
       </div>
       <dl>
         <div><dt>阶段起始</dt><dd>{stageConfirmationTimeFor(m)}</dd></div>

@@ -50,3 +50,20 @@ test("uses the actual first confirmed bar across a missing holiday week", () => 
   const asset = market("A股", "SSE", { stageAsOf: "2026-10-09", weeks: 2, weeklyChart: { start: "2026-09-25" } });
   assert.equal(stageConfirmationTimeFor(asset), "2026-09-25 15:00 UTC+8");
 });
+
+import { stageChange } from "../pages-site/mobile/stage-return.mjs";
+
+test("stage change uses the main-stage confirmation close, even outside the chart window", () => {
+  const metric = (startClose, close, extra = {}, weeks = 86) => stageChange({
+    stage: "S2", subStage: "S2B", stageAsOf: "2026-12-25", weeks,
+    weeklyChart: { startClose, start: weeks === 1 ? "2026-12-25" : "2025-05-09",
+      points: [{ date: "2026-12-25", stage: 2, weeks, close }] }, ...extra,
+  });
+  assert.deepEqual(metric(100, 236.28), { label: "阶段涨跌", value: "+136.28%" });
+  assert.equal(metric(100, 89.9).value, "-10.10%");
+  assert.equal(metric(undefined, 100, {}, 1).value, "0.00%");
+  assert.equal(metric(null, 100).value, "—");
+  assert.equal(metric(100, 110, {stage: "S3"}).value, "—");
+  assert.deepEqual(metric(4, 4.5, {code:"US10Y"}), {label:"收益率变化", value:"+50bp"});
+  assert.deepEqual(metric(.03, .036, {exchange:"SYNTHETIC"}), {label:"比率变化", value:"+20.00%"});
+});
