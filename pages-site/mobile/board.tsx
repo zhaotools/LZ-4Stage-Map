@@ -130,15 +130,15 @@ export function Board(props: BoardProps) {
     const el = rail.current!;
     const landscape = matchMedia("(orientation: landscape)");
     let vertical = landscape.matches;
-    let showingChart = false;
+    let showingDetails = false;
     const remember = () => {
       if (vertical !== landscape.matches) return;
-      showingChart = vertical ? el.scrollTop > el.clientHeight / 2 : el.scrollLeft > el.clientWidth / 2;
+      showingDetails = vertical ? el.scrollTop > el.clientHeight / 2 : el.scrollLeft > el.clientWidth / 2;
     };
     const rotate = () => {
       vertical = landscape.matches;
-      el.scrollTo({ left: showingChart && !vertical ? el.clientWidth : 0,
-        top: showingChart && vertical ? el.clientHeight : 0, behavior: "instant" });
+      el.scrollTo({ left: showingDetails && !vertical ? el.clientWidth : 0,
+        top: showingDetails && vertical ? el.clientHeight : 0, behavior: "instant" });
     };
     el.addEventListener("scroll", remember);
     landscape.addEventListener("change", rotate);
@@ -147,9 +147,9 @@ export function Board(props: BoardProps) {
       landscape.removeEventListener("change", rotate);
     };
   }, []);
-  function switchCard(chart: boolean) {
+  function switchCard(details: boolean) {
     const el = rail.current!;
-    el.scrollTo({ left: chart ? el.clientWidth : 0, top: chart ? el.clientHeight : 0,
+    el.scrollTo({ left: details ? el.clientWidth : 0, top: details ? el.clientHeight : 0,
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
 
@@ -183,18 +183,18 @@ export function Board(props: BoardProps) {
       })}
     </section>
     <div className="card-rail" ref={rail}>
-      <section className="detail" aria-label="阶段详情">
-        {selected.asset ? <Details asset={selected.asset} code={selected.ticker} status={selected.status}/> :
-          <div className="trend-empty">{selected.ticker} · {selected.name} · {selected.status}</div>}
-        <button className="card-switch" onClick={() => switchCard(true)} aria-label="查看阶段走势">
-          <i/><i/>阶段走势<ChevronRight/>
-        </button>
-      </section>
       <section className="detail chart-card" aria-label="阶段走势">
         {selected.asset ? <StageChart key={selected.key} asset={selected.asset} code={selected.ticker} /> :
           <p className="trend-empty">{selected.ticker} · 暂无已确认的历史走势</p>}
-        <button className="card-switch back" onClick={() => switchCard(false)} aria-label="返回阶段详情">
-          <ChevronRight/>阶段详情<i/><i/>
+        <button className="card-switch" onClick={() => switchCard(true)} aria-label="查看阶段详情">
+          <i/><i/>阶段详情<ChevronRight/>
+        </button>
+      </section>
+      <section className="detail" aria-label="阶段详情">
+        {selected.asset ? <Details asset={selected.asset} code={selected.ticker} status={selected.status}/> :
+          <div className="trend-empty">{selected.ticker} · {selected.name} · {selected.status}</div>}
+        <button className="card-switch back" onClick={() => switchCard(false)} aria-label="返回阶段走势">
+          <ChevronRight/>阶段走势<i/><i/>
         </button>
       </section>
     </div>

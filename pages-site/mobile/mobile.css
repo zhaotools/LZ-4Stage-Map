@@ -299,6 +299,7 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
     overflow: clip;
     scroll-snap-type: none;
   }
+  .card-rail .chart-card { order: 1 }
   .card-switch, .trend-title { display: none }
   .card-rail .detail { padding-inline: clamp(12px, 1.45vw, 32px) }
   .trend { padding-block: clamp(7px, 3cqh, 18px); font-size: clamp(11px, min(3.7cqw, 5cqh), 19px) }
