@@ -356,3 +356,12 @@ footer{margin-top:auto;padding:22px 10px;font-size:13px;color:#566b89}
 .map[data-view=watchlist] :is(b,small,span) { max-width: 91%; overflow: hidden; text-overflow: ellipsis }
 .map[data-view=watchlist]+.card-rail .identity>div { min-width: 0 }
 .map[data-view=watchlist]+.card-rail .identity p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+
+.industry-tabs { display: flex; padding: 3px; gap: 2px; background: #ffffff16; border-radius: 10px }
+.app>header .industry-tabs button { min-height: 32px; padding: 0 clamp(6px, 2vw, 16px); gap: 4px; border-radius: 8px; color: #dbe7fc; font-size: 14px; white-space: nowrap }
+.app>header .industry-tabs button[aria-pressed=true] { background: #fff; color: #174da8 }
+.industry-tabs small { font-weight: 500 }
+@media (max-width: 359px) {
+  .app>header .industry-tabs button { font-size: 13px; padding-inline: 5px }
+  .industry-tabs small { display: none }
+}

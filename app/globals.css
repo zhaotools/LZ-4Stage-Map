@@ -407,3 +407,8 @@ footer span:last-child { text-align: right; }
 }
 
 @media (max-width: 780px) { .ai-plot { height: 245px; } }
+
+.industry-tabs { display: inline-flex; max-width: 100%; padding: 3px; gap: 2px; background: #e5ebf5; border-radius: 10px; margin-bottom: 12px; }
+.industry-tabs button { flex: 1 0 auto; padding: 8px clamp(6px, 1.4vw, 18px); border: 0; border-radius: 8px; background: transparent; color: #526782; font-size: clamp(12px, 1.3vw, 14px); font-weight: 600; cursor: pointer }
+.industry-tabs button[aria-pressed=true] { background: white; color: #215bd6; box-shadow: 0 1px 4px #10244718 }
+@media (max-width: 480px) { .industry-tabs { display: flex } .industry-tabs button { flex-shrink: 1; padding-inline: 2px } }

@@ -358,10 +358,11 @@ test("AI breadth counts confirmed primary stages once and compares unrounded sha
   assert.equal(aiBreadth(rows, aiGroups[0].codes).percent, 100);
 });
 
-test("AI navigation separates both AI maps and the comparison on desktop and mobile", () => {
-  assert.match(pageSource, /aria-label="AI 产业地图"/);
-  assert.match(pageSource, /aria-label="手机端AI 产业地图"/);
-  assert.equal(pageSource.match(/aiMenu\.map/g).length, 2);
+test("Industry navigation groups both AI maps and the comparison under one entry", () => {
+  assert.match(pageSource, /aria-label="产业地图"/);
+  assert.match(pageSource, /aria-label="手机端产业地图"/);
+  assert.equal(pageSource.match(/aiTabs\.map/g).length, 1);
+  assert.equal(pageSource.match(/人工智能<\/span>/g).length, 2);
   assert.match(pageSource, /美股 AI 产业[\s\S]*中国 AI 产业[\s\S]*产业广度对比/);
 });
 
@@ -413,14 +414,16 @@ test("phone map covers the six markets, both AI baskets and all relative pairs",
   assert.equal(manifest.display, "standalone");
   assert.match(pageSource, /\.\.\.marketOrder/);
   const views = [...board.matchAll(/key:"(\w+)", name:/g)].map(match => match[1]);
-  assert.deepEqual(views, ["global","usSelected","chinaIndices","hkSelected","commodity","crypto7","aiIndustry","aiChina","crossMarket"]);
+  assert.deepEqual(views, ["global","usSelected","chinaIndices","hkSelected","commodity","crypto7","aiIndustry","crossMarket"]);
   const { aiGroups, chinaAiGroups } = await import("../app/lib/ai-industry.mjs");
   assert.ok(board.includes("crypto7: [...baseOrder.crypto7.slice(4), ...baseOrder.crypto7.slice(0, 4)]"));
   const baskets = { aiIndustry: aiGroups, aiChina: chinaAiGroups };
   const pairs = [...layoutSource.matchAll(/"([A-Z]+-[A-Z]+)": \{ shortCode: "[A-Z]+\/[A-Z]+"/g)].map(m => m[1]);
   assert.equal(pairs.length, 15);
-  assert.match(board, /AI 产业地图[\s\S]*美股 AI 产业[\s\S]*中国 AI 产业[\s\S]*跨市场地图[\s\S]*资产轮动/);
-  for (const view of views) {
+  assert.match(board, /产业地图[\s\S]*人工智能[\s\S]*跨市场地图[\s\S]*资产轮动/);
+  const tabs = [...board.matchAll(/key: "(ai\w+)", label:/g)].map(match => match[1]);
+  assert.deepEqual(tabs, ["aiIndustry", "aiChina"]);
+  for (const view of new Set([...views, ...tabs])) {
     const list = new RegExp(view + ": (\\[[^\\]]+\\])");
     const codes = baskets[view]?.flatMap(g => g.codes)
       ?? JSON.parse(layoutSource.match(list)[1]);

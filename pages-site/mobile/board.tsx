@@ -17,19 +17,22 @@ export const marketOrder = {
   aiChina: chinaAiGroups.flatMap(group => group.codes),
 };
 export type View = keyof typeof marketOrder;
-export const sections: { title: string; items: { key: View; name: string; menuName?: string }[] }[] = [
+export const sections: { title: string; items: { key: View; name: string }[] }[] = [
   { title: "市场地图", items: [
     {key:"global", name:"全球市场"}, {key:"usSelected", name:"美股市场"},
     {key:"chinaIndices", name:"A股市场"}, {key:"hkSelected", name:"港股市场"},
     {key:"commodity", name:"商品市场"}, {key:"crypto7", name:"加密市场"},
   ] },
-  { title: "AI 产业地图", items: [
-    {key:"aiIndustry", name:"美股 AI 产业", menuName:"美股 AI"}, {key:"aiChina", name:"中国 AI 产业", menuName:"中国 AI"},
-  ] },
+  { title: "产业地图", items: [{key:"aiIndustry", name:"人工智能"}] },
   { title: "跨市场地图", items: [
     {key:"crossMarket", name:"资产轮动"},
   ] },
 ];
+export const aiTabs = [
+  { key: "aiIndustry", label: "美股 AI" },
+  { key: "aiChina", label: "中国 AI" },
+] as const;
+export const aiCount = aiTabs.reduce((total, tab) => total + marketOrder[tab.key].length, 0);
 export const markets = sections.flatMap(section => section.items);
 export type Asset = {
   weeklyChart?: WeeklyChart; exchange?: string;

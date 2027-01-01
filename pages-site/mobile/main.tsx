@@ -5,7 +5,7 @@ import { getMyScanAssets, getMyScanCount, type MyScanAsset, getMemberProfile, ge
 import { isSupabaseConfigured } from "../../app/lib/supabase";
 import { TurnstileWidget } from "../../app/components/turnstile-widget";
 import { startWeeklyRefresh, validateSnapshot } from "../../app/lib/weekly-refresh.mjs";
-import { Board, markets, marketOrder, sections, type Asset, type View } from "./board";
+import { Board, aiTabs, aiCount, markets, marketOrder, sections, type Asset, type View } from "./board";
 import { ratioAssets } from "./ratios.mjs";
 import { SeasonGuide } from "./season-guide";
 import { checkRelease } from "./release.mjs";
@@ -47,7 +47,7 @@ type Page = View | "watchlist";
 function initialView(): Page {
   try {
     const last = localStorage.getItem("lz-mobile-view");
-    return last === "watchlist" ? last : markets.find(m => m.key === last)?.key ?? "global";
+    return last === "watchlist" || last === "aiChina" ? last : markets.find(m => m.key === last)?.key ?? "global";
   } catch { return "global"; }
 }
 
@@ -205,8 +205,10 @@ function App() {
     <button onClick={() => { setFailed(false); reload(); }}>重新加载</button>
     <button onClick={() => { setFailed(false); setView("global"); reload(); }}>返回全球市场</button>
     <button onClick={() => setLogin("")}>重新登录</button></section></main>;
-  if (!data || (!desktop && data.view !== view)) return <main className="gate" role="status">正在加载四季地图</main>;
-  const title = guide ? "四季框架" : view === "watchlist" ? "我的自选" : markets.find(m => m.key === view)?.name;
+  const isAI = view === "aiIndustry" || view === "aiChina";
+  const menuView = isAI ? "aiIndustry" : view;
+  if (!data || (!desktop && !isAI && data.view !== view)) return <main className="gate" role="status">正在加载四季地图</main>;
+  const title = guide ? "四季框架" : view === "watchlist" ? "我的自选" : markets.find(m => m.key === menuView)?.name;
   const navigation = (
     <nav aria-label="市场导航">
       <header><strong>{appName}</strong>
@@ -217,14 +219,14 @@ function App() {
       <div className="market-list">
         {sections.map(section => <section key={section.title} aria-label={section.title}>
           <h2>{section.title}</h2>
-          {section.items.map(m => <button key={m.key} aria-current={!guide && m.key === view} onClick={() => {
+          {section.items.map(m => <button key={m.key} aria-current={!guide && m.key === menuView} onClick={() => {
             menu.current?.close();
             setGuide(false);
-            setView(m.key);
+            if (m.key !== menuView) setView(m.key);
           }}>
-            {m.menuName ?? m.name}
-            {!desktop && !guide && m.key === view && <Check size={16}/>}
-            <small>{m.key === data.view ? data.assets.length : marketOrder[m.key].length}</small>
+            {m.name}
+            {!desktop && !guide && m.key === menuView && <Check size={16}/>}
+            <small>{m.key === "aiIndustry" ? aiCount : m.key === data.view ? data.assets.length : marketOrder[m.key].length}</small>
           </button>)}
         </section>)}
         <section aria-label="个人中心">
@@ -257,8 +259,13 @@ function App() {
         <strong>{title}</strong>
       </> : <>
         <button aria-label="切换市场" onClick={() => { refreshCount(); menu.current?.showModal(); }}><Menu size={22}/>{title}</button>
-        <span>{appName}</span>
+        {(!isAI || guide) && <span>{appName}</span>}
       </>}
+      {isAI && !guide && <div className="industry-tabs" role="group" aria-label="人工智能">
+        {aiTabs.map(({ key, label }) => <button key={key} aria-pressed={view === key} onClick={() => setView(key)}>
+          {label} <small>{marketOrder[key].length}</small>
+        </button>)}
+      </div>}
     </header>
     {guide ? <SeasonGuide /> : data.view !== view
       ? <div className="loading-market" role="status">正在加载{title}</div>

@@ -193,7 +193,7 @@ const radarRuleIds: Record<RadarScanMode, TrendRadarRuleId[]> = {
 const regions: Region[] = ["全球", "美股", "A股", "港股", "日韩股市", "欧股", "大宗·宏观", "加密"];
 const marketRegions: MarketRegion[] = ["美股", "A股", "港股", "日韩股市", "欧股", "大宗·宏观", "加密"];
 const crossMarketRegions: MarketRegion[] = ["股市与贵金属", "商品与资源", "比特币与科技", "比特币与贵金属", "美股行业", "区域市场对比"];
-const aiMenu = [
+const aiTabs = [
   ["aiIndustry", "美股 AI 产业"],
   ["aiChina", "中国 AI 产业"],
   ["aiComparison", "产业广度对比"],
@@ -716,11 +716,12 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<"market" | "ai" | "crossMarket" | "tools" | null>(null);
   const [loadingMemberView, setLoadingMemberView] = useState<ProtectedPage | null>(null);
   const [view, setView] = useState<View>("global");
-  const aiMenuActive = ["aiIndustry", "aiChina", "aiComparison"].includes(view);
+
   const [radarActive, setRadarActive] = useState(false);
   const [stockRadarActive, setStockRadarActive] = useState(false);
   const [myScanActive, setMyScanActive] = useState(false);
   const [introductionActive, setIntroductionActive] = useState(false);
+  const aiMenuActive = !introductionActive && !radarActive && !stockRadarActive && !myScanActive && aiTabs.some(([key]) => key === view);
   const [radarFilter, setRadarFilter] = useState<RadarFilter>("all");
   const [radarRegion, setRadarRegion] = useState<"全部" | MarketRegion>("全部");
   const [radarScanMode, setRadarScanMode] = useState<RadarScanMode>("s2");
@@ -1508,11 +1509,9 @@ export default function Home() {
               </nav>
             </section>
             <section className="side-nav-section" aria-labelledby="ai-navigation-title">
-              <h2 id="ai-navigation-title">AI 产业地图</h2>
-              <nav className="side-nav" aria-label="AI 产业地图">
-                {aiMenu.map(([key, label]) => (
-                  <button key={key} className={`nav-item ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === key ? "active" : ""}`} onClick={() => requestView(key)} aria-pressed={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === key}><Cpu size={18} /><span className="nav-label">{!isMember && <LockKeyhole className="nav-lock" size={11} aria-hidden="true" />}{label}</span></button>
-                ))}
+              <h2 id="ai-navigation-title">产业地图</h2>
+              <nav className="side-nav" aria-label="产业地图">
+                <button className={`nav-item ${aiMenuActive ? "active" : ""}`} onClick={() => requestView(aiMenuActive ? view : "aiIndustry")} aria-pressed={aiMenuActive}><Cpu size={18} /><span className="nav-label">{!isMember && <LockKeyhole className="nav-lock" size={11} aria-hidden="true" />}人工智能</span></button>
               </nav>
             </section>
             <section className="side-nav-section" aria-labelledby="cross-market-navigation-title">
@@ -1557,20 +1556,18 @@ export default function Home() {
             <div className="mobile-nav-menu mobile-ai-menu">
               <button
                 type="button"
-                className={`mobile-menu-trigger ${!introductionActive && !radarActive && !stockRadarActive && !myScanActive && aiMenuActive ? "active" : ""} ${mobileMenuOpen === "ai" ? "open" : ""}`}
+                className={`mobile-menu-trigger ${aiMenuActive ? "active" : ""} ${mobileMenuOpen === "ai" ? "open" : ""}`}
                 onClick={() => setMobileMenuOpen((current) => current === "ai" ? null : "ai")}
-                aria-label="手机端AI 产业地图"
+                aria-label="手机端产业地图"
                 aria-haspopup="menu"
                 aria-expanded={mobileMenuOpen === "ai"}
                 aria-controls="mobile-ai-menu"
               >
-                <Cpu size={15} /><span>AI 产业</span><ChevronDown size={13} aria-hidden="true" />
+                <Cpu size={15} /><span>产业地图</span><ChevronDown size={13} aria-hidden="true" />
               </button>
               {mobileMenuOpen === "ai" && (
-                <div className="mobile-dropdown-panel" id="mobile-ai-menu" role="menu" aria-label="AI 产业地图">
-                {aiMenu.map(([key, label]) => (
-                  <button key={key} type="button" role="menuitem" className={!introductionActive && !radarActive && !stockRadarActive && !myScanActive && view === key ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView(key); }}><Cpu size={15} /><span>{label}</span>{!isMember && <LockKeyhole className="mobile-menu-lock" size={11} aria-hidden="true" />}</button>
-                ))}
+                <div className="mobile-dropdown-panel" id="mobile-ai-menu" role="menu" aria-label="产业地图">
+                <button type="button" role="menuitem" className={aiMenuActive ? "active" : ""} onClick={() => { setMobileMenuOpen(null); void requestView(aiMenuActive ? view : "aiIndustry"); }}><Cpu size={15} /><span>人工智能</span>{!isMember && <LockKeyhole className="mobile-menu-lock" size={11} aria-hidden="true" />}</button>
                 </div>
               )}
             </div>
@@ -1642,6 +1639,14 @@ export default function Home() {
             </div>
           </header>
 
+          {aiMenuActive && (
+            <div className="industry-tabs" role="group" aria-label="人工智能">
+              {aiTabs.map(([key, label]) => (
+                <button type="button" key={key} aria-pressed={view === key} disabled={!!loadingMemberView}
+                  onClick={() => { if (view !== key) void requestView(key); }}>{label}</button>
+              ))}
+            </div>
+          )}
           {introductionActive ? (
             <article className="stage-introduction" aria-labelledby="stage-introduction-title">
               <header className="stage-introduction-hero stage-introduction-panel">
