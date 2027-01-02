@@ -13,7 +13,7 @@ import "./mobile.css";
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
 const appName = "四季地图";
-const logo = import.meta.env.BASE_URL + "mobile/stages-v5-192.png";
+const logo = import.meta.env.BASE_URL + "mobile/stages-v6-192.png";
 function Login({ message, reload }: { message: string; reload: () => void }) {
   const [token, setToken] = useState<string | null>(null);
   const [reset, setReset] = useState(0);
