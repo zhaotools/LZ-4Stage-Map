@@ -309,23 +309,22 @@ function MarketMapGroup({ group, className, items, stageFilter, compact, dense, 
     <section className={`map-group ${className ?? `map-${group.replace("·", "-")}`} ${compact ? "map-group-full" : ""}`}>
       <header><strong>{group}</strong><span>{items.length} 个{noun}</span></header>
       <div className="map-tiles">
-        {items.map((item, index) => {
+        {items.map((item) => {
           const faded = stageFilter !== "全部" && item.stage !== stageFilter;
           const observationStage = observationStageFor(item);
           const observationChanged = Boolean(observationStage && observationStage !== item.stage && (!item.cryptoFreshness || item.cryptoFreshness === "fresh"));
           const ratioLayout = noun === "比率";
           const multiCryptoLayout = group === "加密" && items.length > 1;
-          const tileCols = ratioLayout ? (items.length === 3 && index === 2 ? 2 : 1) : dense ? 1 : multiCryptoLayout
+          const tileCols = dense ? 1 : multiCryptoLayout
             ? 3
             : compact ? Math.max(2, item.cols) : item.cols;
-          const tileRows = ratioLayout ? 1 : dense ? 1 : multiCryptoLayout ? (items.length === 2 ? 4 : 2) : item.rows;
+          const tileRows = dense ? 1 : multiCryptoLayout ? (items.length === 2 ? 4 : 2) : item.rows;
           return (
             <button
               key={item.code}
               className={`map-tile tile-${item.stage.toLowerCase()} ${group === "核心资产" && item.code === "BRK.B" ? "tile-leader-break" : ""} ${item.cryptoFreshness === "unavailable" ? "tile-unavailable" : ""} ${observationChanged ? "tile-observation-change" : ""} ${faded ? "tile-faded" : ""}`}
               style={{
-                gridColumn: `span ${tileCols}`,
-                gridRow: `span ${tileRows}`,
+                ...(!ratioLayout && { gridColumn: `span ${tileCols}`, gridRow: `span ${tileRows}` }),
                 ...(observationChanged && observationStage ? { "--observation-border": stageMeta[observationStage].color } : {}),
               } as CSSProperties}
               aria-label={item.code === "HYPE-USD" ? `${chartLinkTitleFor(item)}，新标签页打开${item.cryptoFreshness === "unavailable" ? "，数据暂不可用" : item.cryptoFreshness === "pending" ? "，数据待更新" : ""}` : item.cryptoFreshness === "unavailable" ? `${item.shortCode}，数据暂不可用，点击在TradingView新标签页打开K线` : `${item.shortCode}，${item.name}，${item.cryptoFreshness === "pending" ? "数据待更新，以下为历史结果，" : ""}${item.subStage}，${item.stageDetail}，已持续${item.weeks}周，30周均线：${formatMa30Change(item.momentum)}，点击在TradingView新标签页打开K线`}

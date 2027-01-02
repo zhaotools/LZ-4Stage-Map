@@ -121,6 +121,14 @@ button, input { font: inherit; } button { color: inherit; }
 .view-crossMarket:not(.single-map) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 2fr 1.12fr 1.12fr; height: max(570px, 62vh); }
 .market-map.view-crossMarket .map-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .market-map.view-crossMarket .map-tiles:has(> :last-child:nth-child(2)) { grid-template-rows: 1fr; }
+.market-map.view-crossMarket .map-tiles:has(> :last-child:nth-child(3)) > :last-child { grid-column: 1 / -1 }
+@media (min-width: 960px) {
+  .market-map.view-crossMarket .map-加密与贵金属 .map-tiles:has(> :last-child:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr }
+  .market-map.view-crossMarket .map-加密与贵金属 .map-tiles:has(> :last-child:nth-child(3)) > :last-child { grid-column: auto }
+}
+@media (min-width: 781px) and (max-width: 959px) {
+  .view-crossMarket:not(.single-map) { grid-template-rows: 2fr 2fr 1.12fr; min-height: 660px }
+}
 .view-crossMarket .map-tile > strong { font-size: clamp(15px, 1.25vw, 21px); }
 .view-crossMarket .map-tile { padding: 4px; }
 .view-commodity .map-commodity-overall { grid-area: 1 / 1 / 5 / 5; }.view-commodity .map-commodity-precious { grid-area: 1 / 5 / 5 / 9; }.view-commodity .map-commodity-industrial { grid-area: 1 / 9 / 5 / 13; }.view-commodity .map-commodity-energy { grid-area: 5 / 1 / 9 / 6; }.view-commodity .map-commodity-agriculture { grid-area: 5 / 6 / 9 / 13; }
@@ -412,8 +420,3 @@ footer span:last-child { text-align: right; }
 .industry-tabs button { flex: 1 0 auto; padding: 8px clamp(6px, 1.4vw, 18px); border: 0; border-radius: 8px; background: transparent; color: #526782; font-size: clamp(12px, 1.3vw, 14px); font-weight: 600; cursor: pointer }
 .industry-tabs button[aria-pressed=true] { background: white; color: #215bd6; box-shadow: 0 1px 4px #10244718 }
 @media (max-width: 480px) { .industry-tabs { display: flex } .industry-tabs button { flex-shrink: 1; padding-inline: 2px } }
-.market-map.view-crossMarket .map-tiles:has(> :last-child:nth-child(3)) > :last-child { grid-column: 1 / -1 }
-@media (min-width: 1100px) {
-  .market-map.view-crossMarket .map-加密与贵金属 .map-tiles:has(> :last-child:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr }
-  .market-map.view-crossMarket .map-加密与贵金属 .map-tiles:has(> :last-child:nth-child(3)) > :last-child { grid-column: auto }
-}

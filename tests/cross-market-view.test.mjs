@@ -39,3 +39,9 @@ test("installed phone accepts changed baskets and groups only the received ratio
   assert.throws(() => ratioAssets({...snapshot, viewKey: "global"}));
   assert.throws(() => ratioAssets({...snapshot, markets: [snapshot.markets[0], snapshot.markets[0]]}));
 });
+
+test("ratio tiles leave column spans to responsive CSS", () => {
+  assert.match(pageSource, /!ratioLayout && \{ gridColumn:/);
+  assert.match(cssSource, /\.map-加密与贵金属 [^{]+\{ grid-template-columns: repeat\(3,/);
+  assert.match(cssSource, /\.map-加密与贵金属 [^{]+> :last-child \{ grid-column: auto/);
+});
